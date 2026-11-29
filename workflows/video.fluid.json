@@ -1,0 +1,498 @@
+{
+ "id": "video.fluid",
+ "version": 1,
+ "title": "Fluid shot",
+ "task": "Makes a fluid shot from painted keyframes",
+ "description": "Painted flat-colour keyframes become a control video that guides LTX-2.3 through the Union Control IC-LoRA; the prompt names the fluid (smoke, fire, water, fog). Lightricks publishes no general fluid IC-LoRA for LTX-2.3, so this uses the control LoRA as coarse guidance.",
+ "media": "video",
+ "slots": [
+  {
+   "name": "keyframes",
+   "type": "keyframes",
+   "required": true,
+   "default": [],
+   "description": "Painted keyframes on the 8k+1 grid.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "keyframes"
+    }
+   ]
+  },
+  {
+   "name": "size",
+   "type": "size",
+   "required": false,
+   "default": {
+    "small": [
+     768,
+     448
+    ],
+    "medium": [
+     960,
+     544
+    ],
+    "large": [
+     1280,
+     704
+    ]
+   },
+   "description": "Shot width and height.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "width"
+    },
+    {
+     "node": "1",
+     "input": "height"
+    }
+   ]
+  },
+  {
+   "name": "frames",
+   "type": "int",
+   "required": false,
+   "default": 121,
+   "description": "Shot length; 8k+1 frames.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "frames"
+    }
+   ],
+   "min": 9,
+   "max": 481,
+   "step": 8
+  },
+  {
+   "name": "fps",
+   "type": "float",
+   "required": false,
+   "default": 24.0,
+   "description": "Frame rate.",
+   "targets": [
+    {
+     "node": "9",
+     "input": "frame_rate"
+    },
+    {
+     "node": "12",
+     "input": "frame_rate"
+    },
+    {
+     "node": "23",
+     "input": "fps"
+    }
+   ],
+   "min": 8.0,
+   "max": 60.0,
+   "step": 1.0
+  },
+  {
+   "name": "prompt",
+   "type": "text",
+   "required": true,
+   "default": "",
+   "description": "What the shot shows, in plain words.",
+   "targets": [
+    {
+     "node": "7",
+     "input": "text"
+    }
+   ]
+  },
+  {
+   "name": "seed",
+   "type": "seed",
+   "required": false,
+   "default": -1,
+   "description": "Noise seed; -1 picks one.",
+   "targets": [
+    {
+     "node": "14",
+     "input": "noise_seed"
+    }
+   ]
+  },
+  {
+   "name": "guide_strength",
+   "type": "float",
+   "required": false,
+   "default": 0.9,
+   "description": "How closely the shot follows the painted shapes.",
+   "targets": [
+    {
+     "node": "11",
+     "input": "strength"
+    }
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05
+  }
+ ],
+ "outputs": [
+  {
+   "name": "shot",
+   "kind": "frames",
+   "description": "The frames."
+  },
+  {
+   "name": "movie",
+   "kind": "movie",
+   "description": "The shot as H.264."
+  }
+ ],
+ "needs": {
+  "nodes": [
+   "CFGGuider",
+   "CLIPTextEncode",
+   "CheckpointLoaderSimple",
+   "EmptyLTXVLatentVideo",
+   "FormBridge_FramesOut",
+   "FormBridge_KeyframeGuide",
+   "FormBridge_MovieOut",
+   "GetImageSize",
+   "KSamplerSelect",
+   "LTXAVTextEncoderLoader",
+   "LTXAddVideoICLoRAGuide",
+   "LTXICLoRALoaderModelOnly",
+   "LTXVAudioVAELoader",
+   "LTXVConcatAVLatent",
+   "LTXVConditioning",
+   "LTXVCropGuides",
+   "LTXVEmptyLatentAudio",
+   "LTXVSeparateAVLatent",
+   "ManualSigmas",
+   "RandomNoise",
+   "SamplerCustomAdvanced",
+   "VAEDecodeTiled"
+  ],
+  "packs": [
+   "ltxvideo"
+  ],
+  "models": [
+   {
+    "folder": "checkpoints",
+    "file": "ltx-2.3-22b-distilled-fp8.safetensors",
+    "role": "video model with video and audio VAE (LTX-2.3 22B distilled, fp8)",
+    "size_mb": 29500,
+    "gated": false,
+    "source": "Hugging Face Lightricks/LTX-2.3-fp8 (LTX-2 Community License)"
+   },
+   {
+    "folder": "text_encoders",
+    "file": "gemma_3_12B_it_fp8_scaled.safetensors",
+    "role": "text encoder and captioning model (Gemma 3 12B, fp8)",
+    "size_mb": 13200,
+    "gated": false,
+    "source": "Hugging Face Comfy-Org/ltx-2, split_files/text_encoders"
+   },
+   {
+    "folder": "loras",
+    "file": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+    "role": "IC-LoRA for control-video guidance (edges, coarse colour)",
+    "size_mb": 654,
+    "gated": false,
+    "source": "Hugging Face Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control (LTX-2 Community License)"
+   }
+  ]
+ },
+ "graph": {
+  "1": {
+   "class_type": "FormBridge_KeyframeGuide",
+   "inputs": {
+    "frames": 121,
+    "width": 960,
+    "height": 544,
+    "keyframes": "[]"
+   }
+  },
+  "2": {
+   "class_type": "GetImageSize",
+   "inputs": {
+    "image": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors"
+   }
+  },
+  "4": {
+   "class_type": "LTXICLoRALoaderModelOnly",
+   "inputs": {
+    "model": [
+     "3",
+     0
+    ],
+    "lora_name": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+    "strength_model": 1.0
+   }
+  },
+  "5": {
+   "class_type": "LTXVAudioVAELoader",
+   "inputs": {
+    "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors"
+   }
+  },
+  "6": {
+   "class_type": "LTXAVTextEncoderLoader",
+   "inputs": {
+    "text_encoder": "gemma_3_12B_it_fp8_scaled.safetensors",
+    "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors",
+    "device": "default"
+   }
+  },
+  "7": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "",
+    "clip": [
+     "6",
+     0
+    ]
+   }
+  },
+  "8": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "blurry, distorted, low quality, flicker, watermark, text, artifacts",
+    "clip": [
+     "6",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "LTXVConditioning",
+   "inputs": {
+    "positive": [
+     "7",
+     0
+    ],
+    "negative": [
+     "8",
+     0
+    ],
+    "frame_rate": 24.0
+   }
+  },
+  "10": {
+   "class_type": "EmptyLTXVLatentVideo",
+   "inputs": {
+    "width": [
+     "2",
+     0
+    ],
+    "height": [
+     "2",
+     1
+    ],
+    "length": [
+     "2",
+     2
+    ],
+    "batch_size": 1
+   }
+  },
+  "11": {
+   "class_type": "LTXAddVideoICLoRAGuide",
+   "inputs": {
+    "positive": [
+     "9",
+     0
+    ],
+    "negative": [
+     "9",
+     1
+    ],
+    "vae": [
+     "3",
+     2
+    ],
+    "latent": [
+     "10",
+     0
+    ],
+    "image": [
+     "1",
+     0
+    ],
+    "frame_idx": 0,
+    "strength": 0.9,
+    "latent_downscale_factor": [
+     "4",
+     1
+    ],
+    "crop": "disabled",
+    "use_tiled_encode": false,
+    "tile_size": 256,
+    "tile_overlap": 64
+   }
+  },
+  "12": {
+   "class_type": "LTXVEmptyLatentAudio",
+   "inputs": {
+    "frames_number": [
+     "2",
+     2
+    ],
+    "frame_rate": 24.0,
+    "batch_size": 1,
+    "audio_vae": [
+     "5",
+     0
+    ]
+   }
+  },
+  "13": {
+   "class_type": "LTXVConcatAVLatent",
+   "inputs": {
+    "video_latent": [
+     "11",
+     2
+    ],
+    "audio_latent": [
+     "12",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   }
+  },
+  "15": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "4",
+     0
+    ],
+    "positive": [
+     "11",
+     0
+    ],
+    "negative": [
+     "11",
+     1
+    ],
+    "cfg": 1.0
+   }
+  },
+  "16": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler_ancestral"
+   }
+  },
+  "17": {
+   "class_type": "ManualSigmas",
+   "inputs": {
+    "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+   }
+  },
+  "18": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "14",
+     0
+    ],
+    "guider": [
+     "15",
+     0
+    ],
+    "sampler": [
+     "16",
+     0
+    ],
+    "sigmas": [
+     "17",
+     0
+    ],
+    "latent_image": [
+     "13",
+     0
+    ]
+   }
+  },
+  "19": {
+   "class_type": "LTXVSeparateAVLatent",
+   "inputs": {
+    "av_latent": [
+     "18",
+     0
+    ]
+   }
+  },
+  "20": {
+   "class_type": "LTXVCropGuides",
+   "inputs": {
+    "positive": [
+     "11",
+     0
+    ],
+    "negative": [
+     "11",
+     1
+    ],
+    "latent": [
+     "19",
+     0
+    ]
+   }
+  },
+  "21": {
+   "class_type": "VAEDecodeTiled",
+   "inputs": {
+    "samples": [
+     "20",
+     2
+    ],
+    "vae": [
+     "3",
+     2
+    ],
+    "tile_size": 512,
+    "overlap": 64,
+    "temporal_size": 64,
+    "temporal_overlap": 8
+   }
+  },
+  "22": {
+   "class_type": "FormBridge_FramesOut",
+   "inputs": {
+    "images": [
+     "21",
+     0
+    ],
+    "output_name": "shot",
+    "subfolder": "formbridge/manual",
+    "format": "png",
+    "first_frame": 0
+   }
+  },
+  "23": {
+   "class_type": "FormBridge_MovieOut",
+   "inputs": {
+    "images": [
+     "21",
+     0
+    ],
+    "output_name": "movie",
+    "subfolder": "formbridge/manual",
+    "fps": 24.0,
+    "crf": 18
+   }
+  }
+ }
+}

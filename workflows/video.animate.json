@@ -1,0 +1,495 @@
+{
+ "id": "video.animate",
+ "version": 1,
+ "title": "Animate",
+ "task": "Makes a shot from one picture and a prompt",
+ "description": "LTX-2.3 image-to-video from the picture as the first frame.",
+ "media": "video",
+ "slots": [
+  {
+   "name": "image",
+   "type": "image",
+   "required": true,
+   "default": "",
+   "description": "The first frame.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "input_id"
+    }
+   ]
+  },
+  {
+   "name": "prompt",
+   "type": "text",
+   "required": true,
+   "default": "",
+   "description": "What the shot shows, in plain words.",
+   "targets": [
+    {
+     "node": "8",
+     "input": "text"
+    }
+   ]
+  },
+  {
+   "name": "seed",
+   "type": "seed",
+   "required": false,
+   "default": -1,
+   "description": "Noise seed; -1 picks one.",
+   "targets": [
+    {
+     "node": "15",
+     "input": "noise_seed"
+    }
+   ]
+  },
+  {
+   "name": "size",
+   "type": "size",
+   "required": false,
+   "default": {
+    "small": [
+     768,
+     448
+    ],
+    "medium": [
+     960,
+     544
+    ],
+    "large": [
+     1280,
+     704
+    ]
+   },
+   "description": "Working size of the video model; multiples of 32 work best.",
+   "targets": [
+    {
+     "node": "3",
+     "input": "width"
+    },
+    {
+     "node": "3",
+     "input": "height"
+    }
+   ]
+  },
+  {
+   "name": "frames",
+   "type": "int",
+   "required": false,
+   "default": 121,
+   "description": "Shot length; 8k+1 frames.",
+   "targets": [
+    {
+     "node": "11",
+     "input": "length"
+    },
+    {
+     "node": "13",
+     "input": "frames_number"
+    }
+   ],
+   "min": 9,
+   "max": 481,
+   "step": 8
+  },
+  {
+   "name": "fps",
+   "type": "float",
+   "required": false,
+   "default": 24.0,
+   "description": "Frame rate.",
+   "targets": [
+    {
+     "node": "10",
+     "input": "frame_rate"
+    },
+    {
+     "node": "13",
+     "input": "frame_rate"
+    },
+    {
+     "node": "25",
+     "input": "fps"
+    }
+   ],
+   "min": 8.0,
+   "max": 60.0,
+   "step": 1.0
+  }
+ ],
+ "outputs": [
+  {
+   "name": "shot",
+   "kind": "frames",
+   "description": "The frames."
+  },
+  {
+   "name": "movie",
+   "kind": "movie",
+   "description": "The shot as H.264."
+  }
+ ],
+ "needs": {
+  "nodes": [
+   "CFGGuider",
+   "CLIPTextEncode",
+   "CheckpointLoaderSimple",
+   "EmptyLTXVLatentVideo",
+   "FormBridge_ColourConvert",
+   "FormBridge_FramesOut",
+   "FormBridge_MovieOut",
+   "FormBridge_PlateIn",
+   "GetImageSize",
+   "ImageScale",
+   "KSamplerSelect",
+   "LTXAVTextEncoderLoader",
+   "LTXVAudioVAELoader",
+   "LTXVConcatAVLatent",
+   "LTXVConditioning",
+   "LTXVCropGuides",
+   "LTXVEmptyLatentAudio",
+   "LTXVImgToVideoInplace",
+   "LTXVSeparateAVLatent",
+   "ManualSigmas",
+   "RandomNoise",
+   "SamplerCustomAdvanced",
+   "VAEDecodeTiled"
+  ],
+  "packs": [
+   "ltxvideo"
+  ],
+  "models": [
+   {
+    "folder": "checkpoints",
+    "file": "ltx-2.3-22b-distilled-fp8.safetensors",
+    "role": "video model with video and audio VAE (LTX-2.3 22B distilled, fp8)",
+    "size_mb": 29500,
+    "gated": false,
+    "source": "Hugging Face Lightricks/LTX-2.3-fp8 (LTX-2 Community License)"
+   },
+   {
+    "folder": "text_encoders",
+    "file": "gemma_3_12B_it_fp8_scaled.safetensors",
+    "role": "text encoder and captioning model (Gemma 3 12B, fp8)",
+    "size_mb": 13200,
+    "gated": false,
+    "source": "Hugging Face Comfy-Org/ltx-2, split_files/text_encoders"
+   }
+  ]
+ },
+ "graph": {
+  "1": {
+   "class_type": "FormBridge_PlateIn",
+   "inputs": {
+    "input_id": "",
+    "max_frames": 0,
+    "start_frame": 0,
+    "pad_8n1": false
+   }
+  },
+  "2": {
+   "class_type": "FormBridge_ColourConvert",
+   "inputs": {
+    "images": [
+     "1",
+     0
+    ],
+    "mode": "to_model",
+    "colour_space": "auto",
+    "config": "builtin",
+    "plate": [
+     "1",
+     1
+    ]
+   }
+  },
+  "3": {
+   "class_type": "ImageScale",
+   "inputs": {
+    "image": [
+     "2",
+     0
+    ],
+    "upscale_method": "lanczos",
+    "width": 960,
+    "height": 544,
+    "crop": "disabled"
+   }
+  },
+  "4": {
+   "class_type": "GetImageSize",
+   "inputs": {
+    "image": [
+     "3",
+     0
+    ]
+   }
+  },
+  "5": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors"
+   }
+  },
+  "6": {
+   "class_type": "LTXVAudioVAELoader",
+   "inputs": {
+    "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors"
+   }
+  },
+  "7": {
+   "class_type": "LTXAVTextEncoderLoader",
+   "inputs": {
+    "text_encoder": "gemma_3_12B_it_fp8_scaled.safetensors",
+    "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors",
+    "device": "default"
+   }
+  },
+  "8": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "",
+    "clip": [
+     "7",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "blurry, distorted, low quality, flicker, watermark, text, artifacts",
+    "clip": [
+     "7",
+     0
+    ]
+   }
+  },
+  "10": {
+   "class_type": "LTXVConditioning",
+   "inputs": {
+    "positive": [
+     "8",
+     0
+    ],
+    "negative": [
+     "9",
+     0
+    ],
+    "frame_rate": 24.0
+   }
+  },
+  "11": {
+   "class_type": "EmptyLTXVLatentVideo",
+   "inputs": {
+    "width": [
+     "4",
+     0
+    ],
+    "height": [
+     "4",
+     1
+    ],
+    "length": 121,
+    "batch_size": 1
+   }
+  },
+  "12": {
+   "class_type": "LTXVImgToVideoInplace",
+   "inputs": {
+    "vae": [
+     "5",
+     2
+    ],
+    "image": [
+     "3",
+     0
+    ],
+    "latent": [
+     "11",
+     0
+    ],
+    "strength": 1.0,
+    "bypass": false
+   }
+  },
+  "13": {
+   "class_type": "LTXVEmptyLatentAudio",
+   "inputs": {
+    "frames_number": 121,
+    "frame_rate": 24.0,
+    "batch_size": 1,
+    "audio_vae": [
+     "6",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "LTXVConcatAVLatent",
+   "inputs": {
+    "video_latent": [
+     "12",
+     0
+    ],
+    "audio_latent": [
+     "13",
+     0
+    ]
+   }
+  },
+  "15": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   }
+  },
+  "16": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "5",
+     0
+    ],
+    "positive": [
+     "10",
+     0
+    ],
+    "negative": [
+     "10",
+     1
+    ],
+    "cfg": 1.0
+   }
+  },
+  "17": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler_ancestral"
+   }
+  },
+  "18": {
+   "class_type": "ManualSigmas",
+   "inputs": {
+    "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+   }
+  },
+  "19": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "15",
+     0
+    ],
+    "guider": [
+     "16",
+     0
+    ],
+    "sampler": [
+     "17",
+     0
+    ],
+    "sigmas": [
+     "18",
+     0
+    ],
+    "latent_image": [
+     "14",
+     0
+    ]
+   }
+  },
+  "20": {
+   "class_type": "LTXVSeparateAVLatent",
+   "inputs": {
+    "av_latent": [
+     "19",
+     0
+    ]
+   }
+  },
+  "21": {
+   "class_type": "LTXVCropGuides",
+   "inputs": {
+    "positive": [
+     "10",
+     0
+    ],
+    "negative": [
+     "10",
+     1
+    ],
+    "latent": [
+     "20",
+     0
+    ]
+   }
+  },
+  "22": {
+   "class_type": "VAEDecodeTiled",
+   "inputs": {
+    "samples": [
+     "21",
+     2
+    ],
+    "vae": [
+     "5",
+     2
+    ],
+    "tile_size": 512,
+    "overlap": 64,
+    "temporal_size": 64,
+    "temporal_overlap": 8
+   }
+  },
+  "23": {
+   "class_type": "FormBridge_ColourConvert",
+   "inputs": {
+    "images": [
+     "22",
+     0
+    ],
+    "mode": "from_model",
+    "colour_space": "auto",
+    "config": "builtin",
+    "plate": [
+     "1",
+     1
+    ],
+    "peak": [
+     "2",
+     1
+    ]
+   }
+  },
+  "24": {
+   "class_type": "FormBridge_FramesOut",
+   "inputs": {
+    "images": [
+     "23",
+     0
+    ],
+    "output_name": "shot",
+    "subfolder": "formbridge/manual",
+    "format": "png",
+    "first_frame": 0
+   }
+  },
+  "25": {
+   "class_type": "FormBridge_MovieOut",
+   "inputs": {
+    "images": [
+     "23",
+     0
+    ],
+    "output_name": "movie",
+    "subfolder": "formbridge/manual",
+    "fps": 24.0,
+    "crf": 18
+   }
+  }
+ }
+}
