@@ -10,6 +10,7 @@ INPUT_KINDS = {
     "frames": ("sequence",),
     "movie": ("movie",),
     "video": ("sequence", "movie"),
+    "media": ("still", "sequence", "movie"),
 }
 MAX_SEED = 2 ** 53 - 1
 RANDOM_SEED_MAX = 2 ** 50
@@ -89,7 +90,7 @@ def convert(slot, value, resolver, identity, rng):
             if not isinstance(p, (list, tuple)) or len(p) != 2 or not all(isinstance(c, (int, float)) and not isinstance(c, bool) for c in p):
                 raise SlotError("bad_slot", name, "Each point in %s is [x, y]." % name)
             pts.append([p[0], p[1]])
-        text = json.dumps(pts)
+        text = json.dumps([{"x": p[0], "y": p[1]} for p in pts])
         return text, pts
     if t == "keyframes":
         if not isinstance(value, list):
@@ -154,6 +155,11 @@ def prune(graph, emptied, is_output):
         node = graph.get(str(target["node"]))
         if node is not None:
             node.get("inputs", {}).pop(target["input"], None)
+        tid = str(target["node"])
+        for other in graph.values():
+            ins = other.get("inputs", {})
+            for k in [k for k, v in ins.items() if isinstance(v, list) and len(v) == 2 and str(v[0]) == tid]:
+                ins.pop(k)
     outputs = [nid for nid, n in graph.items() if is_output(n.get("class_type", ""))]
     keep = set()
     stack = list(outputs)

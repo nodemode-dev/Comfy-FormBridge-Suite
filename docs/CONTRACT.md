@@ -114,6 +114,7 @@ Models are looked up through ComfyUI's own model folders. The pack never downloa
 | `frames` | an input id of kind `sequence` |
 | `movie` | an input id of kind `movie` |
 | `video` | an input id of kind `sequence` or `movie` |
+| `media` | an input id of any kind: `still`, `sequence` or `movie` |
 | `points` | a list of `[x, y]` in source pixels, at most 16 |
 | `keyframes` | a list of `{"frame": n, "input": "<input id of kind still>"}`; frames go on the 8k+1 grid |
 | `size` | `[width, height]`; both sides are multiples of 8 |
