@@ -7,7 +7,7 @@ The pack adds its own routes under `/formbridge/v1` on the ComfyUI server you al
 ## What you get
 
 - A handshake that tells an app the pack version, the ComfyUI version, the device, the memory profile and the limits.
-- Fourteen bundled workflows, each with named slots an app can fill, and a readiness check that lists missing models and where to put them.
+- Fifteen bundled workflows, each with named slots an app can fill, and a readiness check that lists missing models and where to put them.
 - Input upload, job queueing through ComfyUI's own queue, cancel, reuse of identical jobs, a retry after an out of memory error, and file and archive download.
 - Twelve FormBridge nodes: plate in, mask in, frames out, mask out, movie out, text out, colour convert, HDR level match, matte composite, fit and feather, matte follow and keyframe guide.
 
