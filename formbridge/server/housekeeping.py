@@ -3,7 +3,7 @@ import shutil
 import time
 
 from .common import BridgeError
-from .jobs import TERMINAL, all_jobs, forget_job
+from .jobs import TERMINAL, all_jobs, forget_job, inputs_in_use
 from .safety import INPUT_ID_RE, JOB_ID_RE, bridge_input_root, bridge_output_root
 
 
@@ -70,8 +70,9 @@ def cleanup(body):
         for jid, j in list(known.items()):
             if j.get("state") in TERMINAL and not os.path.isdir(os.path.join(out_root, jid)):
                 targets.add(jid)
+        in_use = inputs_in_use()
         for d in _dirs(bridge_input_root(), INPUT_ID_RE):
-            if os.path.getmtime(d) < cutoff:
+            if os.path.getmtime(d) < cutoff and os.path.basename(d) not in in_use:
                 _remove(d, stats)
         root = bridge_input_root()
         if os.path.isdir(root):

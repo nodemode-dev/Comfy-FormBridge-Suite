@@ -6,7 +6,7 @@ This is the contract between the FormBridge pack, which runs inside ComfyUI, and
 
 - **Server and port.** Every route is served by the user's ComfyUI server, on its own address and port (by default `http://127.0.0.1:8188`). Everything sits under the prefix `/formbridge/v1`.
 - **Sign-in.** The pack adds no sign-in of its own. If a proxy in front of ComfyUI asks for credentials, the app sends them as it does for the rest of ComfyUI.
-- **Contract header.** Every request carries `X-FormBridge-Contract: 1`. If a request asks for a contract version the pack does not serve, it gets `409` with the code `unsupported_contract`. The header may be left out, and is then read as 1.
+- **Contract header.** Every request carries `X-FormBridge-Contract: 1`. If a request asks for a contract version the pack does not serve, it gets `409` with the code `unsupported_contract`. The header may be left out, and is then read as 1. A `409` with the code `busy` is also used when an input is still in use (section 7).
 - **Client identity.** Each request should carry `X-FormBridge-Client: [app]/[version]`, for example `formvis/2.9.0`. The pack logs it and uses it for nothing else.
 - **Bodies.** They are JSON (UTF-8) unless a route says otherwise.
 - **Times** are ISO 8601 strings in UTC with a `Z`. The apps show them in their own local time.
@@ -73,7 +73,7 @@ The bundled ids in contract 1:
 
 | id | media | What it does |
 | --- | --- | --- |
-| `formbridge.selftest` | still or video | Inverts the input. Uses core nodes only and no models; used for tests and the app's Test button |
+| `formbridge.selftest` | video (its `media` slot also takes a still) | Inverts the input. Uses core nodes only and no models; used for tests and the app's Test button |
 | `still.erase` | still | Removes what the mask covers and fills in the background |
 | `still.add` | still | Adds what the prompt describes where the strokes are, following their shape and colours |
 | `still.relight` | still | Relights from painted light and shade strokes |
@@ -116,7 +116,7 @@ Models are looked up through ComfyUI's own model folders. The pack never downloa
 | `video` | an input id of kind `sequence` or `movie` |
 | `media` | an input id of any kind: `still`, `sequence` or `movie` |
 | `points` | a list of `[x, y]` in source pixels, at most 16 |
-| `keyframes` | a list of `{"frame": n, "input": "<input id of kind still>"}`; frames go on the 8k+1 grid |
+| `keyframes` | a list of `{"frame": n, "input": "<input id of kind still>"}`; each `frame` is a multiple of 8 (0, 8, 16 and so on), so a shot of 8k+1 frames has its last keyframe on frame 8k |
 | `size` | `[width, height]`; both sides are multiples of 8 |
 
 A slot that is not given takes its `default`. An optional slot left empty drops the graph links it feeds, and every node that only fed those links goes with them.
@@ -135,7 +135,7 @@ A slot that is not given takes its `default`. An optional slot left empty drops 
 The answer is `201` with `{"input": {...}}`, which holds:
 - `id`: `in_` followed by 24 hex characters;
 - `kind`, `files`, `frames`, `width`, `height`, `fps`, `bytes`;
-- `sha256`: the hash of the bytes, in name order.
+- `sha256`: one hash over the bytes of every file, taken in the order the input keeps them (natural name order, or the order given in `order`).
 
 Accepted:
 - **Stills:** PNG, JPEG, WebP, TIFF and EXR.
@@ -199,11 +199,13 @@ If the websocket drops, the app polls `GET /jobs/{id}` every 1.5 s and reconnect
 ## 11. Housekeeping
 
 - `GET /formbridge/v1/cache` reports `{inputs: {count, bytes}, outputs: {count, bytes}, jobs: n}`.
-- `POST /formbridge/v1/cleanup` with `{"older_than_hours": 24, "jobs": ["job_..."]}` (both optional) removes inputs, outputs and preview files, and answers `{removed_files, freed_bytes}`. A job that is running is never touched.
+- `POST /formbridge/v1/cleanup` with `{"older_than_hours": 24, "jobs": ["job_..."]}` (both optional) removes inputs and outputs, and answers `{removed_files, freed_bytes}`. A job that is queued or running is never touched, nor are the inputs it uses. `DELETE /inputs/{id}` answers `409 busy` while a queued or running job uses that input.
+
+The handshake and the file, cache and cleanup routes answer on any ComfyUI version, so an app can always show the version message and tidy up.
 
 ## 12. Guarantees
 
 - **Untouched pixels.** In every composite output, a pixel where the matte is 0 is the source pixel, bit for bit. A `layer` output is made so that plate x (1 - matte) + layer x matte rebuilds the composite.
 - **Colour.** A workflow's colour handling is reversible for in-gamut values. Values above 1.0 are tone-mapped by the batch peak on the way in and restored on the way out. Colours outside the model's gamut, and the brightest values near the batch peak, are clipped on the way in, so they come back close to the original but not exact.
-- **File access.** The pack reads only from ComfyUI's input folder and writes only inside `formbridge/` in the input and output folders.
+- **File access.** For jobs, the pack reads only from ComfyUI's input folder and writes only inside `formbridge/` in the input and output folders. The one exception is the operator's own OCIO config, read from the `OCIO` environment variable when a workflow asks for it.
 - **Identical jobs.** No job with a reuse key that was already answered is run twice while its files still exist.

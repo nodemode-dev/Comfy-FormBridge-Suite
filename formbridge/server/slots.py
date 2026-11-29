@@ -99,8 +99,8 @@ def convert(slot, value, resolver, identity, rng):
         for k in value:
             if not isinstance(k, dict) or isinstance(k.get("frame"), bool) or not isinstance(k.get("frame"), int):
                 raise SlotError("bad_slot", name, "Each keyframe in %s has a frame and an input." % name)
-            if k["frame"] < 0 or k["frame"] % 8 not in (0, 1):
-                raise SlotError("bad_slot", name, "Keyframes go on the 8k+1 grid.")
+            if k["frame"] < 0 or k["frame"] % 8 != 0:
+                raise SlotError("bad_slot", name, "Keyframe frames are multiples of 8.")
             ref = _input_ref({"name": name, "type": "image"}, k.get("input"), resolver, identity)
             out.append({"frame": k["frame"], "input": ref})
             key.append({"frame": k["frame"], "input": identity[ref]})

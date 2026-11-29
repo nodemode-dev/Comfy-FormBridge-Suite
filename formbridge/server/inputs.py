@@ -10,6 +10,7 @@ from .safety import INPUT_ID_RE, MOVIE_EXT, STILL_EXT, bridge_input_root, clean_
 
 KINDS = ("still", "sequence", "movie")
 CHUNK = 1024 * 1024
+FIELD_MAX = 64 * 1024
 
 
 def _input_dir(input_id):
@@ -135,7 +136,15 @@ async def receive_upload(request):
                         fh.write(chunk)
                 files.append((name, part.filename))
             elif part.name:
-                fields[part.name] = (await part.text())[:65536]
+                buf = bytearray()
+                while True:
+                    chunk = await part.read_chunk(8192)
+                    if not chunk:
+                        break
+                    buf += chunk
+                    if len(buf) > FIELD_MAX:
+                        raise BridgeError("bad_input", "A form field is over 64 KiB.", {"field": part.name[:64]})
+                fields[part.name] = buf.decode("utf-8", errors="replace")
         meta = _finish(input_id, tmp, files, fields, total)
         final = safe_join(root, input_id)
         os.rename(tmp, final)
@@ -160,11 +169,6 @@ def _finish(input_id, tmp, files, fields, total):
         raise BridgeError("bad_input", "Stills and sequences take PNG, JPEG, WebP, TIFF or EXR files.")
     if kind == "still" and len(names) != 1:
         raise BridgeError("bad_input", "A still input takes one file.")
-    sha = hashlib.sha256()
-    for n in sorted(names):
-        with open(os.path.join(tmp, n), "rb") as fh:
-            for chunk in iter(lambda: fh.read(CHUNK), b""):
-                sha.update(chunk)
     order = names
     if kind == "sequence":
         order = sorted(names, key=_natural_key)
@@ -184,6 +188,11 @@ def _finish(input_id, tmp, files, fields, total):
             order = mapped
         if len(order) > LIMITS["max_frames"]:
             raise BridgeError("too_large", "Too many frames for one input.")
+    sha = hashlib.sha256()
+    for n in order:
+        with open(os.path.join(tmp, n), "rb") as fh:
+            for chunk in iter(lambda: fh.read(CHUNK), b""):
+                sha.update(chunk)
     fps = None
     if fields.get("fps"):
         try:
@@ -225,5 +234,8 @@ def delete_input(input_id):
         path = _input_dir(input_id)
     except ValueError:
         raise BridgeError("not_found", "There is no input with that id.")
+    from .jobs import inputs_in_use
+    if input_id in inputs_in_use():
+        raise BridgeError("busy", "A queued or running job uses this input.", status=409)
     shutil.rmtree(path)
     return True

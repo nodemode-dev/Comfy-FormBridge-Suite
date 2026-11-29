@@ -22,15 +22,16 @@ log = logging.getLogger("formbridge")
 
 
 class BridgeError(Exception):
-    def __init__(self, code, message, detail=None):
+    def __init__(self, code, message, detail=None, status=None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.detail = detail
+        self._status = status
 
     @property
     def status(self):
-        return STATUS.get(self.code, 500)
+        return self._status or STATUS.get(self.code, 500)
 
     def body(self):
         err = {"code": self.code, "message": self.message}

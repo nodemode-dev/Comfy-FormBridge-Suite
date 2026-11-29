@@ -1,5 +1,6 @@
 import asyncio
 import copy
+import json
 import os
 import re
 import secrets
@@ -95,6 +96,18 @@ def list_jobs(client_id=None):
     return items[:50]
 
 
+_INPUT_REF_RE = re.compile(r"in_[0-9a-f]{24}")
+
+
+def inputs_in_use():
+    _load()
+    used = set()
+    for job in _jobs.values():
+        if job.get("state") not in TERMINAL:
+            used.update(_INPUT_REF_RE.findall(json.dumps(job.get("_graph") or {})))
+    return used
+
+
 def file_path(file_id):
     _load()
     if not isinstance(file_id, str) or not FILE_ID_RE.match(file_id) or file_id not in _files:
@@ -142,12 +155,12 @@ async def _queue(job):
     prompt = copy.deepcopy(job["_graph"])
     try:
         prompt = srv.trigger_on_prompt({"prompt": prompt, "client_id": job.get("client_id")}).get("prompt", prompt)
-    except Exception:
-        pass
+    except Exception as exc:
+        log.warning("FormBridge: on-prompt handlers failed for %s: %s", job["id"], exc)
     try:
         srv.node_replace_manager.apply_replacements(prompt)
-    except Exception:
-        pass
+    except Exception as exc:
+        log.warning("FormBridge: node replacements failed for %s: %s", job["id"], exc)
     import execution
     prompt_id = str(uuid.uuid4())
     valid = await execution.validate_prompt(prompt_id, prompt, None)
@@ -191,7 +204,7 @@ async def submit(body):
     except SlotError as exc:
         raise BridgeError(exc.code, exc.message, {"slot": exc.slot})
     graph = prune(graph, emptied, is_output_class)
-    ready = check_workflow(dict(wf, graph=graph))
+    ready = check_workflow(wf, graph)
     if not ready["ready"]:
         raise BridgeError("not_ready", "The workflow is missing nodes, packs or models.", ready)
     models = (wf.get("needs") or {}).get("models", [])
@@ -304,14 +317,22 @@ def _error_text(messages):
     return "The graph failed to run."
 
 
-async def _free_and_requeue(job):
+def _free_for_retry(job):
     srv = _server()
     srv.prompt_queue.set_flag("unload_models", True)
     srv.prompt_queue.set_flag("free_memory", True)
-    await asyncio.sleep(OOM_WAIT)
     events.untrack(job.get("prompt_id"))
     job["retried"] = True
-    await _queue(job)
+    job["_retry_at"] = time.monotonic() + OOM_WAIT
+
+
+async def _requeue(job):
+    job.pop("_retry_at", None)
+    try:
+        await _queue(job)
+    except BridgeError as exc:
+        _finish(job, "failed", {"code": "execution_failed", "message": exc.message})
+        return
     index.save_job(job)
 
 
@@ -326,6 +347,13 @@ async def _tick():
     order = sorted(queued, key=lambda a: a[0])
     positions = {item[1]: i for i, item in enumerate(order)}
     for job in active:
+        if "_retry_at" in job:
+            if job.get("_cancel"):
+                job.pop("_retry_at", None)
+                _finish(job, "cancelled", {"code": "cancelled", "message": "The job was cancelled."})
+            elif time.monotonic() >= job["_retry_at"]:
+                await _requeue(job)
+            continue
         pid = job["prompt_id"]
         hist = srv.prompt_queue.get_history(prompt_id=pid).get(pid)
         if hist is not None:
@@ -337,10 +365,7 @@ async def _tick():
             elif job.get("_cancel") or any(e == "execution_interrupted" for e, _ in messages):
                 _finish(job, "cancelled", {"code": "cancelled", "message": "The job was cancelled."})
             elif _is_oom(messages) and not job.get("retried"):
-                try:
-                    await _free_and_requeue(job)
-                except BridgeError as exc:
-                    _finish(job, "failed", {"code": "execution_failed", "message": exc.message})
+                _free_for_retry(job)
             elif _is_oom(messages):
                 _finish(job, "failed", {"code": "out_of_memory", "message": "ComfyUI ran out of memory twice."})
             else:

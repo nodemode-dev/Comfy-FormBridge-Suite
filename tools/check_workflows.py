@@ -8,7 +8,7 @@ SCHEMA = os.path.join(ROOT, "tools", "node_schema.json")
 
 TOP_KEYS = ("id", "version", "title", "task", "description", "media", "slots", "outputs", "needs", "graph")
 MEDIA = {"still", "video", "text"}
-SLOT_TYPES = {"text", "int", "float", "bool", "seed", "choice", "image", "mask", "frames", "movie", "video", "points", "keyframes", "size"}
+SLOT_TYPES = {"text", "int", "float", "bool", "seed", "choice", "image", "mask", "frames", "movie", "video", "media", "points", "keyframes", "size"}
 OUT_KINDS = {"image", "frames", "movie", "mask", "matte", "text"}
 PROFILES = {"small", "medium", "large"}
 LOOSE = {"*", "COMBO"}

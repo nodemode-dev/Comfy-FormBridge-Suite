@@ -15,7 +15,9 @@ def track(prompt_id, job_id, client_id):
 
 def untrack(prompt_id):
     with _lock:
-        _state["jobs_by_prompt"].pop(prompt_id, None)
+        entry = _state["jobs_by_prompt"].pop(prompt_id, None)
+        if entry is not None:
+            _state["last_preview"].pop(entry[0], None)
 
 
 def send(event, data, client_id):
@@ -77,7 +79,8 @@ def _make_hook(inner):
     def hook(value, total, preview_image, prompt_id=None, node_id=None):
         try:
             pid = _current_prompt_id(prompt_id)
-            entry = _state["jobs_by_prompt"].get(pid)
+            with _lock:
+                entry = _state["jobs_by_prompt"].get(pid)
             if entry is not None:
                 job_id, client_id = entry
                 node = _node_id(node_id)
