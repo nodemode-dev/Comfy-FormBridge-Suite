@@ -1,0 +1,76 @@
+{
+ "id": "formbridge.selftest",
+ "version": 1,
+ "title": "Self test",
+ "task": "Inverts the input",
+ "description": "Inverts every frame of the input with a core node. No models; used to check that the pack, the queue and the file outputs work.",
+ "media": "video",
+ "slots": [
+  {
+   "name": "source",
+   "type": "media",
+   "required": true,
+   "default": "",
+   "description": "The picture or shot to invert.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "input_id"
+    }
+   ]
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inverted",
+   "kind": "frames",
+   "description": "The inverted frames."
+  }
+ ],
+ "needs": {
+  "nodes": [
+   "FormBridge_FramesOut",
+   "FormBridge_PlateIn",
+   "ImageInvert"
+  ],
+  "packs": [],
+  "models": []
+ },
+ "graph": {
+  "1": {
+   "class_type": "FormBridge_PlateIn",
+   "inputs": {
+    "input_id": "",
+    "max_frames": 0,
+    "start_frame": 0,
+    "pad_8n1": false
+   }
+  },
+  "2": {
+   "class_type": "ImageInvert",
+   "inputs": {
+    "image": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "FormBridge_FramesOut",
+   "inputs": {
+    "images": [
+     "2",
+     0
+    ],
+    "output_name": "inverted",
+    "subfolder": "formbridge/manual",
+    "format": "png",
+    "first_frame": 0,
+    "plate": [
+     "1",
+     1
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,803 @@
+{
+ "comfyui": "0.46.0",
+ "nodes": {
+  "CFGGuider": {
+   "output_node": false,
+   "outputs": [
+    "GUIDER"
+   ],
+   "required": {
+    "cfg": "FLOAT",
+    "model": "MODEL",
+    "negative": "CONDITIONING",
+    "positive": "CONDITIONING"
+   }
+  },
+  "CLIPLoader": {
+   "optional": {
+    "device": "COMBO"
+   },
+   "output_node": false,
+   "outputs": [
+    "CLIP"
+   ],
+   "required": {
+    "clip_name": "COMBO",
+    "type": "COMBO"
+   }
+  },
+  "CLIPTextEncode": {
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING"
+   ],
+   "required": {
+    "clip": "CLIP",
+    "text": "STRING"
+   }
+  },
+  "Canny": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "high_threshold": "FLOAT",
+    "image": "IMAGE",
+    "low_threshold": "FLOAT"
+   }
+  },
+  "CheckpointLoaderSimple": {
+   "output_node": false,
+   "outputs": [
+    "MODEL",
+    "CLIP",
+    "VAE"
+   ],
+   "required": {
+    "ckpt_name": "COMBO"
+   }
+  },
+  "ConditioningZeroOut": {
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING"
+   ],
+   "required": {
+    "conditioning": "CONDITIONING"
+   }
+  },
+  "EmptyLTXVLatentVideo": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "batch_size": "INT",
+    "height": "INT",
+    "length": "INT",
+    "width": "INT"
+   }
+  },
+  "FormBridge_ColourConvert": {
+   "optional": {
+    "peak": "FLOAT",
+    "plate": "FORMBRIDGE_PLATE"
+   },
+   "output_node": false,
+   "outputs": [
+    "IMAGE",
+    "FLOAT"
+   ],
+   "required": {
+    "colour_space": "STRING",
+    "config": "STRING",
+    "images": "IMAGE",
+    "mode": "COMBO"
+   }
+  },
+  "FormBridge_FitFeather": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE",
+    "MASK"
+   ],
+   "required": {
+    "align": "BOOLEAN",
+    "feather": "INT",
+    "grain": "BOOLEAN",
+    "grow": "INT",
+    "matte": "MASK",
+    "plate": "IMAGE",
+    "shot": "IMAGE",
+    "steady": "INT"
+   }
+  },
+  "FormBridge_FramesOut": {
+   "optional": {
+    "plate": "FORMBRIDGE_PLATE"
+   },
+   "output_node": true,
+   "outputs": [],
+   "required": {
+    "first_frame": "INT",
+    "format": "COMBO",
+    "images": "IMAGE",
+    "output_name": "STRING",
+    "subfolder": "STRING"
+   }
+  },
+  "FormBridge_HDRLevelMatch": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "hdr": "IMAGE",
+    "reference": "IMAGE"
+   }
+  },
+  "FormBridge_KeyframeGuide": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE",
+    "MASK"
+   ],
+   "required": {
+    "frames": "INT",
+    "height": "INT",
+    "keyframes": "STRING",
+    "width": "INT"
+   }
+  },
+  "FormBridge_MaskIn": {
+   "output_node": false,
+   "outputs": [
+    "MASK"
+   ],
+   "required": {
+    "input_id": "STRING"
+   }
+  },
+  "FormBridge_MaskOut": {
+   "output_node": true,
+   "outputs": [],
+   "required": {
+    "mask": "MASK",
+    "output_name": "STRING",
+    "subfolder": "STRING"
+   }
+  },
+  "FormBridge_MatteComposite": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE",
+    "IMAGE"
+   ],
+   "required": {
+    "keep_untouched": "BOOLEAN",
+    "matte": "MASK",
+    "plate": "IMAGE",
+    "shot": "IMAGE"
+   }
+  },
+  "FormBridge_MatteFollow": {
+   "optional": {
+    "edit_mask": "MASK"
+   },
+   "output_node": false,
+   "outputs": [
+    "MASK"
+   ],
+   "required": {
+    "grow": "INT",
+    "masks": "MASK",
+    "patience": "INT"
+   }
+  },
+  "FormBridge_MovieOut": {
+   "optional": {
+    "plate": "FORMBRIDGE_PLATE"
+   },
+   "output_node": true,
+   "outputs": [],
+   "required": {
+    "crf": "INT",
+    "fps": "FLOAT",
+    "images": "IMAGE",
+    "output_name": "STRING",
+    "subfolder": "STRING"
+   }
+  },
+  "FormBridge_PlateIn": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE",
+    "FORMBRIDGE_PLATE",
+    "INT",
+    "FLOAT",
+    "INT",
+    "INT"
+   ],
+   "required": {
+    "input_id": "STRING",
+    "max_frames": "INT",
+    "pad_8n1": "BOOLEAN",
+    "start_frame": "INT"
+   }
+  },
+  "FormBridge_TextOut": {
+   "output_node": true,
+   "outputs": [],
+   "required": {
+    "output_name": "STRING",
+    "subfolder": "STRING",
+    "text": "STRING"
+   }
+  },
+  "GetImageSize": {
+   "output_node": false,
+   "outputs": [
+    "INT",
+    "INT",
+    "INT"
+   ],
+   "required": {
+    "image": "IMAGE"
+   }
+  },
+  "GrowMask": {
+   "output_node": false,
+   "outputs": [
+    "MASK"
+   ],
+   "required": {
+    "expand": "INT",
+    "mask": "MASK",
+    "tapered_corners": "BOOLEAN"
+   }
+  },
+  "ImageColorSpace": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "destination": "COMBO",
+    "image": "IMAGE",
+    "source": "COMBO"
+   }
+  },
+  "ImageInvert": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "image": "IMAGE"
+   }
+  },
+  "ImageScale": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "crop": "COMBO",
+    "height": "INT",
+    "image": "IMAGE",
+    "upscale_method": "COMBO",
+    "width": "INT"
+   }
+  },
+  "ImageScaleToMaxDimension": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "image": "IMAGE",
+    "largest_size": "INT",
+    "upscale_method": "COMBO"
+   }
+  },
+  "ImageToMask": {
+   "output_node": false,
+   "outputs": [
+    "MASK"
+   ],
+   "required": {
+    "channel": "COMBO",
+    "image": "IMAGE"
+   }
+  },
+  "KSampler": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "cfg": "FLOAT",
+    "denoise": "FLOAT",
+    "latent_image": "LATENT",
+    "model": "MODEL",
+    "negative": "CONDITIONING",
+    "positive": "CONDITIONING",
+    "sampler_name": "COMBO",
+    "scheduler": "COMBO",
+    "seed": "INT",
+    "steps": "INT"
+   }
+  },
+  "KSamplerSelect": {
+   "output_node": false,
+   "outputs": [
+    "SAMPLER"
+   ],
+   "required": {
+    "sampler_name": "COMBO"
+   }
+  },
+  "LTXAVTextEncoderLoader": {
+   "output_node": false,
+   "outputs": [
+    "CLIP"
+   ],
+   "required": {
+    "ckpt_name": "COMBO",
+    "device": "COMBO",
+    "text_encoder": "COMBO"
+   }
+  },
+  "LTXAddVideoICLoRAGuide": {
+   "optional": {
+    "tile_frames": "INT",
+    "use_streaming": "BOOLEAN"
+   },
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING",
+    "CONDITIONING",
+    "LATENT"
+   ],
+   "required": {
+    "crop": "COMBO",
+    "frame_idx": "INT",
+    "image": "IMAGE",
+    "latent": "LATENT",
+    "latent_downscale_factor": "FLOAT",
+    "negative": "CONDITIONING",
+    "positive": "CONDITIONING",
+    "strength": "FLOAT",
+    "tile_overlap": "INT",
+    "tile_size": "INT",
+    "use_tiled_encode": "BOOLEAN",
+    "vae": "VAE"
+   }
+  },
+  "LTXICLoRALoaderModelOnly": {
+   "output_node": false,
+   "outputs": [
+    "MODEL",
+    "FLOAT"
+   ],
+   "required": {
+    "lora_name": "COMBO",
+    "model": "MODEL",
+    "strength_model": "FLOAT"
+   }
+  },
+  "LTXVAudioVAELoader": {
+   "output_node": false,
+   "outputs": [
+    "VAE"
+   ],
+   "required": {
+    "ckpt_name": "COMBO"
+   }
+  },
+  "LTXVConcatAVLatent": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "audio_latent": "LATENT",
+    "video_latent": "LATENT"
+   }
+  },
+  "LTXVConditioning": {
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING",
+    "CONDITIONING"
+   ],
+   "required": {
+    "frame_rate": "FLOAT",
+    "negative": "CONDITIONING",
+    "positive": "CONDITIONING"
+   }
+  },
+  "LTXVCropGuides": {
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING",
+    "CONDITIONING",
+    "LATENT"
+   ],
+   "required": {
+    "latent": "LATENT",
+    "negative": "CONDITIONING",
+    "positive": "CONDITIONING"
+   }
+  },
+  "LTXVEmptyLatentAudio": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "audio_vae": "VAE",
+    "batch_size": "INT",
+    "frame_rate": "FLOAT,INT",
+    "frames_number": "INT"
+   }
+  },
+  "LTXVHDRDecodePostprocess": {
+   "optional": {
+    "exposure": "FLOAT",
+    "exr_color_space": "COMBO",
+    "filename_prefix": "STRING",
+    "half_precision": "BOOLEAN",
+    "output_dir": "STRING",
+    "save_exr": "BOOLEAN",
+    "transfer": "COMBO"
+   },
+   "output_node": true,
+   "outputs": [
+    "IMAGE",
+    "IMAGE"
+   ],
+   "required": {
+    "image": "IMAGE"
+   }
+  },
+  "LTXVImgToVideoInplace": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "bypass": "BOOLEAN",
+    "image": "IMAGE",
+    "latent": "LATENT",
+    "strength": "FLOAT",
+    "vae": "VAE"
+   }
+  },
+  "LTXVInpaintPreprocess": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "images": "IMAGE",
+    "mask": "MASK"
+   }
+  },
+  "LTXVLoadConditioning": {
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING"
+   ],
+   "required": {
+    "device": "COMBO",
+    "file_name": "COMBO"
+   }
+  },
+  "LTXVSeparateAVLatent": {
+   "output_node": false,
+   "outputs": [
+    "LATENT",
+    "LATENT"
+   ],
+   "required": {
+    "av_latent": "LATENT"
+   }
+  },
+  "LTXVVAEForceFloat32": {
+   "output_node": false,
+   "outputs": [
+    "VAE"
+   ],
+   "required": {
+    "vae": "VAE"
+   }
+  },
+  "ManualSigmas": {
+   "output_node": false,
+   "outputs": [
+    "SIGMAS"
+   ],
+   "required": {
+    "sigmas": "STRING"
+   }
+  },
+  "MaskToImage": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "mask": "MASK"
+   }
+  },
+  "PrimitiveString": {
+   "output_node": false,
+   "outputs": [
+    "STRING"
+   ],
+   "required": {
+    "value": "STRING"
+   }
+  },
+  "RandomNoise": {
+   "output_node": false,
+   "outputs": [
+    "NOISE"
+   ],
+   "required": {
+    "noise_seed": "INT"
+   }
+  },
+  "ReferenceLatent": {
+   "optional": {
+    "latent": "LATENT"
+   },
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING"
+   ],
+   "required": {
+    "conditioning": "CONDITIONING"
+   }
+  },
+  "SAM3_Detect": {
+   "optional": {
+    "bboxes": "BOUNDING_BOX",
+    "conditioning": "CONDITIONING",
+    "negative_coords": "STRING",
+    "positive_coords": "STRING"
+   },
+   "output_node": false,
+   "outputs": [
+    "MASK",
+    "BOUNDING_BOX"
+   ],
+   "required": {
+    "image": "IMAGE",
+    "individual_masks": "BOOLEAN",
+    "model": "MODEL",
+    "refine_iterations": "INT",
+    "threshold": "FLOAT"
+   }
+  },
+  "SAM3_TrackToMask": {
+   "output_node": false,
+   "outputs": [
+    "MASK"
+   ],
+   "required": {
+    "object_indices": "STRING",
+    "track_data": "SAM3_TRACK_DATA"
+   }
+  },
+  "SAM3_VideoTrack": {
+   "optional": {
+    "conditioning": "CONDITIONING",
+    "initial_mask": "MASK"
+   },
+   "output_node": false,
+   "outputs": [
+    "SAM3_TRACK_DATA"
+   ],
+   "required": {
+    "detect_interval": "INT",
+    "detection_threshold": "FLOAT",
+    "images": "IMAGE",
+    "max_objects": "INT",
+    "model": "MODEL"
+   }
+  },
+  "SamplerCustomAdvanced": {
+   "output_node": false,
+   "outputs": [
+    "LATENT",
+    "LATENT"
+   ],
+   "required": {
+    "guider": "GUIDER",
+    "latent_image": "LATENT",
+    "noise": "NOISE",
+    "sampler": "SAMPLER",
+    "sigmas": "SIGMAS"
+   }
+  },
+  "SeedVR2Conditioning": {
+   "output_node": false,
+   "outputs": [
+    "CONDITIONING",
+    "CONDITIONING"
+   ],
+   "required": {
+    "model": "MODEL",
+    "vae_conditioning": "LATENT"
+   }
+  },
+  "SeedVR2PostProcessing": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "color_correction_method": "COMBO",
+    "images": "IMAGE",
+    "original_resized_images": "IMAGE"
+   }
+  },
+  "SeedVR2Preprocess": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "resized_images": "IMAGE"
+   }
+  },
+  "SeedVR2TemporalChunk": {
+   "dynamic": {
+    "chunking_mode": {
+     "auto": [],
+     "manual": [
+      "frames_per_chunk"
+     ]
+    }
+   },
+   "output_node": false,
+   "outputs": [
+    "LATENT",
+    "INT"
+   ],
+   "required": {
+    "chunking_mode": "COMFY_DYNAMICCOMBO_V3",
+    "latent": "LATENT",
+    "temporal_overlap": "INT"
+   }
+  },
+  "SeedVR2TemporalMerge": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "latents": "LATENT",
+    "temporal_overlap": "INT"
+   }
+  },
+  "SetLatentNoiseMask": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "mask": "MASK",
+    "samples": "LATENT"
+   }
+  },
+  "TextGenerate": {
+   "dynamic": {
+    "sampling_mode": {
+     "off": [],
+     "on": [
+      "min_p",
+      "repetition_penalty",
+      "seed",
+      "temperature",
+      "top_k",
+      "top_p"
+     ]
+    }
+   },
+   "optional": {
+    "audio": "AUDIO",
+    "image": "IMAGE",
+    "mtp": "COMBO",
+    "system_prompt": "STRING",
+    "thinking": "BOOLEAN",
+    "use_default_template": "BOOLEAN",
+    "video": "IMAGE"
+   },
+   "output_node": false,
+   "outputs": [
+    "STRING",
+    "STRING"
+   ],
+   "required": {
+    "clip": "CLIP",
+    "max_length": "INT",
+    "prompt": "STRING",
+    "sampling_mode": "COMFY_DYNAMICCOMBO_V3"
+   }
+  },
+  "UNETLoader": {
+   "output_node": false,
+   "outputs": [
+    "MODEL"
+   ],
+   "required": {
+    "unet_name": "COMBO",
+    "weight_dtype": "COMBO"
+   }
+  },
+  "VAEDecode": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "samples": "LATENT",
+    "vae": "VAE"
+   }
+  },
+  "VAEDecodeTiled": {
+   "output_node": false,
+   "outputs": [
+    "IMAGE"
+   ],
+   "required": {
+    "overlap": "INT",
+    "samples": "LATENT",
+    "temporal_overlap": "INT",
+    "temporal_size": "INT",
+    "tile_size": "INT",
+    "vae": "VAE"
+   }
+  },
+  "VAEEncode": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "pixels": "IMAGE",
+    "vae": "VAE"
+   }
+  },
+  "VAEEncodeTiled": {
+   "output_node": false,
+   "outputs": [
+    "LATENT"
+   ],
+   "required": {
+    "overlap": "INT",
+    "pixels": "IMAGE",
+    "temporal_overlap": "INT",
+    "temporal_size": "INT",
+    "tile_size": "INT",
+    "vae": "VAE"
+   }
+  },
+  "VAELoader": {
+   "output_node": false,
+   "outputs": [
+    "VAE"
+   ],
+   "required": {
+    "vae_name": "COMBO"
+   }
+  }
+ },
+ "packs": [
+  "ComfyUI-LTXVideo"
+ ]
+}

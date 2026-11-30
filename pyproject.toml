@@ -1,0 +1,16 @@
+[project]
+name = "comfy-formbridge-suite"
+version = "0.1.0"
+description = "FormBridge: a versioned bridge that lets apps send inputs to a ComfyUI server, run bundled workflows, check models and fetch results."
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["OpenEXR", "opencolorio"]
+
+[project.urls]
+Repository = "https://github.com/nodemode-dev/Comfy-FormBridge-Suite"
+
+[tool.comfy]
+PublisherId = "nodemode-dev"
+DisplayName = "Comfy-FormBridge-Suite"
+Icon = ""
+includes = ["workflows"]

@@ -1,0 +1,339 @@
+{
+ "id": "video.matte",
+ "version": 1,
+ "title": "Matte",
+ "task": "Tracks an object through a shot and returns a matte for each frame",
+ "description": "SAM 3.1 video tracking by name, then a follower that bridges short gaps and stops when the object leaves frame. An optional first-frame edit mask limits the matte to that object.",
+ "media": "video",
+ "slots": [
+  {
+   "name": "shot",
+   "type": "video",
+   "required": true,
+   "default": "",
+   "description": "The shot to track.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "input_id"
+    }
+   ]
+  },
+  {
+   "name": "name",
+   "type": "text",
+   "required": true,
+   "default": "",
+   "description": "The object's name, for example dog.",
+   "targets": [
+    {
+     "node": "5",
+     "input": "text"
+    }
+   ]
+  },
+  {
+   "name": "edit_mask",
+   "type": "mask",
+   "required": false,
+   "default": "",
+   "description": "Optional first-frame area of the object.",
+   "targets": [
+    {
+     "node": "8",
+     "input": "input_id"
+    }
+   ]
+  },
+  {
+   "name": "patience",
+   "type": "int",
+   "required": false,
+   "default": 2,
+   "description": "Frames the matte holds while the object is hidden.",
+   "targets": [
+    {
+     "node": "9",
+     "input": "patience"
+    }
+   ],
+   "min": 0,
+   "max": 24,
+   "step": 1
+  },
+  {
+   "name": "grow",
+   "type": "int",
+   "required": false,
+   "default": 0,
+   "description": "Pixels the matte grows.",
+   "targets": [
+    {
+     "node": "9",
+     "input": "grow"
+    }
+   ],
+   "min": 0,
+   "max": 64,
+   "step": 1
+  },
+  {
+   "name": "track_size",
+   "type": "size",
+   "required": false,
+   "default": {
+    "small": [
+     640,
+     368
+    ],
+    "medium": [
+     960,
+     544
+    ],
+    "large": [
+     1280,
+     720
+    ]
+   },
+   "description": "Size the tracker works at.",
+   "targets": [
+    {
+     "node": "3",
+     "input": "width"
+    },
+    {
+     "node": "3",
+     "input": "height"
+    }
+   ]
+  },
+  {
+   "name": "max_frames",
+   "type": "int",
+   "required": false,
+   "default": 0,
+   "description": "Most frames to read (0 = all).",
+   "targets": [
+    {
+     "node": "1",
+     "input": "max_frames"
+    }
+   ],
+   "min": 0,
+   "max": 4089,
+   "step": 1
+  }
+ ],
+ "outputs": [
+  {
+   "name": "matte",
+   "kind": "matte",
+   "description": "16-bit grey matte frames at source size."
+  },
+  {
+   "name": "preview",
+   "kind": "movie",
+   "description": "The matte as a grey H.264 movie."
+  }
+ ],
+ "needs": {
+  "nodes": [
+   "CLIPTextEncode",
+   "CheckpointLoaderSimple",
+   "FormBridge_ColourConvert",
+   "FormBridge_MaskIn",
+   "FormBridge_MaskOut",
+   "FormBridge_MatteFollow",
+   "FormBridge_MovieOut",
+   "FormBridge_PlateIn",
+   "ImageScale",
+   "ImageToMask",
+   "MaskToImage",
+   "SAM3_TrackToMask",
+   "SAM3_VideoTrack"
+  ],
+  "packs": [],
+  "models": [
+   {
+    "folder": "checkpoints",
+    "file": "sam3.1_multiplex_fp16.safetensors",
+    "role": "segmentation and tracking model (SAM 3.1)",
+    "size_mb": 1700,
+    "gated": false,
+    "source": "Hugging Face Comfy-Org/sam3.1, checkpoints"
+   }
+  ]
+ },
+ "graph": {
+  "1": {
+   "class_type": "FormBridge_PlateIn",
+   "inputs": {
+    "input_id": "",
+    "max_frames": 0,
+    "start_frame": 0,
+    "pad_8n1": false
+   }
+  },
+  "2": {
+   "class_type": "FormBridge_ColourConvert",
+   "inputs": {
+    "images": [
+     "1",
+     0
+    ],
+    "mode": "to_model",
+    "colour_space": "auto",
+    "config": "builtin",
+    "plate": [
+     "1",
+     1
+    ]
+   }
+  },
+  "3": {
+   "class_type": "ImageScale",
+   "inputs": {
+    "image": [
+     "2",
+     0
+    ],
+    "upscale_method": "area",
+    "width": 960,
+    "height": 544,
+    "crop": "disabled"
+   }
+  },
+  "4": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "",
+    "clip": [
+     "4",
+     1
+    ]
+   }
+  },
+  "6": {
+   "class_type": "SAM3_VideoTrack",
+   "inputs": {
+    "images": [
+     "3",
+     0
+    ],
+    "model": [
+     "4",
+     0
+    ],
+    "detection_threshold": 0.5,
+    "max_objects": 4,
+    "detect_interval": 1,
+    "conditioning": [
+     "5",
+     0
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SAM3_TrackToMask",
+   "inputs": {
+    "track_data": [
+     "6",
+     0
+    ],
+    "object_indices": ""
+   }
+  },
+  "8": {
+   "class_type": "FormBridge_MaskIn",
+   "inputs": {
+    "input_id": ""
+   }
+  },
+  "9": {
+   "class_type": "FormBridge_MatteFollow",
+   "inputs": {
+    "masks": [
+     "7",
+     0
+    ],
+    "edit_mask": [
+     "8",
+     0
+    ],
+    "patience": 2,
+    "grow": 0
+   }
+  },
+  "10": {
+   "class_type": "MaskToImage",
+   "inputs": {
+    "mask": [
+     "9",
+     0
+    ]
+   }
+  },
+  "11": {
+   "class_type": "ImageScale",
+   "inputs": {
+    "image": [
+     "10",
+     0
+    ],
+    "upscale_method": "bilinear",
+    "width": [
+     "1",
+     4
+    ],
+    "height": [
+     "1",
+     5
+    ],
+    "crop": "disabled"
+   }
+  },
+  "12": {
+   "class_type": "ImageToMask",
+   "inputs": {
+    "image": [
+     "11",
+     0
+    ],
+    "channel": "red"
+   }
+  },
+  "13": {
+   "class_type": "FormBridge_MaskOut",
+   "inputs": {
+    "mask": [
+     "12",
+     0
+    ],
+    "output_name": "matte",
+    "subfolder": "formbridge/manual"
+   }
+  },
+  "14": {
+   "class_type": "FormBridge_MovieOut",
+   "inputs": {
+    "images": [
+     "11",
+     0
+    ],
+    "output_name": "preview",
+    "subfolder": "formbridge/manual",
+    "fps": [
+     "1",
+     3
+    ],
+    "crf": 18
+   }
+  }
+ }
+}

@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q __init__.py formbridge tools
+
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/check_workflows.py
+
+  text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No emoji, pictographs or U+2014 in tracked text
+        run: |
+          python - <<'PY'
+          import re, subprocess, sys
+          spans = [(0x2014, 0x2014), (0x2190, 0x21ff), (0x2300, 0x23ff), (0x2460, 0x27bf), (0x2900, 0x297f), (0x2b00, 0x2bff), (0x1f000, 0x1faff), (0xfe0f, 0xfe0f), (0x200d, 0x200d)]
+          bad = re.compile("[" + "".join(chr(a) + "-" + chr(b) for a, b in spans) + "]")
+          names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          fails = 0
+          for name in filter(None, names):
+              try:
+                  text = open(name, encoding="utf-8").read()
+              except (UnicodeDecodeError, IsADirectoryError):
+                  continue
+              for number, line in enumerate(text.splitlines(), 1):
+                  if bad.search(line):
+                      print(f"{name}:{number}: emoji or U+2014")
+                      fails += 1
+          sys.exit(1 if fails else 0)
+          PY
