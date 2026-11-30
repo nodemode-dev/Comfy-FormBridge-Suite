@@ -31,6 +31,7 @@ The video workflows that use LTX models also need the ComfyUI-LTXVideo node pack
 | id | media | What it does | Models | Companion pack |
 | --- | --- | --- | --- | --- |
 | `formbridge.selftest` | still or video | Inverts the input | none | none |
+| `formbridge.selftest.matte` | still or video | Inverts the input and returns a matte from its red channel | none | none |
 | `still.erase` | still | Removes what the mask covers | FLUX.2 klein | none |
 | `still.add` | still | Adds what the prompt describes where the strokes are | FLUX.2 klein | none |
 | `still.relight` | still | Relights from painted light and shade strokes | FLUX.2 klein | none |

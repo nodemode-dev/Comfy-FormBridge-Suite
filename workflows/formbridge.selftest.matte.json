@@ -1,0 +1,104 @@
+{
+ "id": "formbridge.selftest.matte",
+ "version": 1,
+ "title": "Self test with a matte",
+ "task": "Inverts the input and returns a matte from its red channel",
+ "description": "Inverts every frame of the input and makes a matte from the input's red channel, with core nodes only. No models; used to check that an app lands a picture and its matte together.",
+ "media": "video",
+ "slots": [
+  {
+   "name": "source",
+   "type": "media",
+   "required": true,
+   "default": "",
+   "description": "The picture or shot to use.",
+   "targets": [
+    {
+     "node": "1",
+     "input": "input_id"
+    }
+   ]
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inverted",
+   "kind": "frames",
+   "description": "The inverted frames."
+  },
+  {
+   "name": "matte",
+   "kind": "matte",
+   "description": "A matte from the red channel of each input frame; white keeps."
+  }
+ ],
+ "needs": {
+  "nodes": [
+   "FormBridge_FramesOut",
+   "FormBridge_MaskOut",
+   "FormBridge_PlateIn",
+   "ImageInvert",
+   "ImageToMask"
+  ],
+  "packs": [],
+  "models": []
+ },
+ "graph": {
+  "1": {
+   "class_type": "FormBridge_PlateIn",
+   "inputs": {
+    "input_id": "",
+    "max_frames": 0,
+    "start_frame": 0,
+    "pad_8n1": false
+   }
+  },
+  "2": {
+   "class_type": "ImageInvert",
+   "inputs": {
+    "image": [
+     "1",
+     0
+    ]
+   }
+  },
+  "3": {
+   "class_type": "FormBridge_FramesOut",
+   "inputs": {
+    "images": [
+     "2",
+     0
+    ],
+    "output_name": "inverted",
+    "subfolder": "formbridge/manual",
+    "format": "png",
+    "first_frame": 0,
+    "plate": [
+     "1",
+     1
+    ]
+   }
+  },
+  "4": {
+   "class_type": "ImageToMask",
+   "inputs": {
+    "image": [
+     "1",
+     0
+    ],
+    "channel": "red"
+   }
+  },
+  "5": {
+   "class_type": "FormBridge_MaskOut",
+   "inputs": {
+    "mask": [
+     "4",
+     0
+    ],
+    "output_name": "matte",
+    "subfolder": "formbridge/manual"
+   }
+  }
+ }
+}

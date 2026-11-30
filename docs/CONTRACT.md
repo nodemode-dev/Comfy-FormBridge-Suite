@@ -74,6 +74,7 @@ The bundled ids in contract 1:
 | id | media | What it does |
 | --- | --- | --- |
 | `formbridge.selftest` | video (its `media` slot also takes a still) | Inverts the input. Uses core nodes only and no models; used for tests and the app's Test button |
+| `formbridge.selftest.matte` | video (its `media` slot also takes a still) | Inverts the input and returns a matte from its red channel. Uses core nodes only and no models; checks that an app lands a picture and its matte together |
 | `still.erase` | still | Removes what the mask covers and fills in the background |
 | `still.add` | still | Adds what the prompt describes where the strokes are, following their shape and colours |
 | `still.relight` | still | Relights from painted light and shade strokes |
@@ -171,7 +172,7 @@ The answer is `201` with `{"job": {...}}`, or `409 not_ready` with the readiness
 - `progress`: `{value, max, node}` while the job is running.
 - `seed_used`.
 - `cached` and `retried`.
-- `outputs`: a list, one entry per output name. Each entry has `kind`, `width`, `height`, `frames` and `fps`, plus `files`, a list of `{file_id, name, bytes, frame}`. Frame numbers follow the source's numbering.
+- `outputs`: a list, one entry per output name. Each entry has `kind`, `width`, `height`, `frames` and `fps`, plus `files`, a list of `{file_id, name, bytes, frame}`. Picture outputs follow the source's frame numbering. Matte and mask outputs are numbered from 0. Every output lists its files in frame order, so an app pairs a matte with its pictures by position.
 - `error`: `{code, message}` when the job failed.
 - `created` and `finished`.
 
