@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 · 2026-12-01
+
+A small fix release, checked against a live ComfyUI 0.46.0.
+
+### Fixed
+
+- `video.animate` no longer reports itself not ready when the ComfyUI-LTXVideo pack is missing. It uses only ComfyUI's own nodes.
+- The handshake's RAM figure is now the memory ComfyUI may use, so a server in a container shows its limit, not the host's total.
+
+### Changed
+
+- The contract's error table lists `busy` as 409, which is what the pack always sent, and the self tests' row names their one slot, `source`.
+- The README names the four Form apps that use the pack (formvis, formVFX, formcut, formwav) and what each sends and gets back.
+
 ## 0.1.0 · 2026-11-29
 
 The first release: a ComfyUI custom node pack that lets Form apps and any other client of the FormBridge contract send inputs, run bundled workflows and fetch results.
