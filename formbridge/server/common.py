@@ -14,8 +14,8 @@ LIMITS = {
 STATUS = {
     "bad_request": 400, "bad_slot": 400, "bad_input": 400,
     "path_refused": 403, "not_found": 404,
-    "unsupported_contract": 409, "not_ready": 409, "comfyui_too_old": 409,
-    "too_large": 413, "queue_refused": 422, "internal": 500, "busy": 503,
+    "unsupported_contract": 409, "not_ready": 409, "comfyui_too_old": 409, "busy": 409,
+    "too_large": 413, "queue_refused": 422, "internal": 500,
 }
 
 log = logging.getLogger("formbridge")
