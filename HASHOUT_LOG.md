@@ -2,6 +2,14 @@
 
 Decisions and the reasons behind them. The code carries almost no comments, so the reasoning lives here.
 
+## 0.1.1, checked against a live ComfyUI · logged 2026-12-01
+
+- Checked on ComfyUI 0.46.0, CPU only: the pack loads in 0.1 s, all 12 nodes register, every core node of the 15 workflows is present, and both self tests ran for a still, a 9-frame sequence and an MP4, through the formvis and formVFX clients. Every output frame was the exact inverse of its source and kept the source's numbering (1001 to 1009). No model workflow was run.
+- busy is 409 in the table and in STATUS. delete_input already passed 409; the old 503 default was never sent.
+- video.animate lists no companion pack. Readiness found every node it uses in ComfyUI itself; only the IC-LoRA workflows (clean, shot, fluid, hdr) use nodes from ComfyUI-LTXVideo. Its graph was not run with the 22B model here.
+- ram_mb takes ComfyUI's cgroup_ram_limit when it is set. In a container psutil gave the host's 8023 MB while ComfyUI was held to 6144 MB.
+- The README names the four apps with a client (formvis, formVFX, formcut, formwav) and what each sends and gets back.
+
 ## Server and queueing · logged 2026-11-29
 
 - Jobs are queued in-process, mirroring ComfyUI's post_prompt (validate, then put on the prompt queue). This needs no own address, proxy or TLS handling and lets the pack choose the prompt id.

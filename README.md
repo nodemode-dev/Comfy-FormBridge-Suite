@@ -1,6 +1,13 @@
 # Comfy-FormBridge-Suite
 
-A ComfyUI custom node pack that gives apps a stable, versioned way to use your own ComfyUI server. An app sends a picture, a frame sequence or a movie, picks one of the bundled workflows, and gets the results back with live progress and previews. The pack is built for the Form apps (formvis, formcut, formwav) but any client that speaks the contract can use it.
+A ComfyUI custom node pack that gives apps a stable, versioned way to use your own ComfyUI server. An app sends a picture, a frame sequence or a movie, picks one of the bundled workflows, and gets the results back with live progress and previews. The pack is built for the Form apps (formvis, formVFX, formcut and formwav) but any client that speaks the contract can use it.
+
+| App | What it sends | What comes back |
+| --- | --- | --- |
+| formvis | the picture, a layer or a selection | pictures, mattes and captions as new layers |
+| formVFX | a layer's frames or footage | frames and mattes on the timeline |
+| formcut | a clip from the media bin | a new clip in the media bin, or a caption |
+| formwav | the session's picture (sound to picture) | a new picture for the session, or a caption |
 
 The pack adds its own routes under `/formbridge/v1` on the ComfyUI server you already run. It adds no sign-in, opens no new port, and never downloads anything.
 
