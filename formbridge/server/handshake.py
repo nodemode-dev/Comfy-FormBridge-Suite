@@ -21,6 +21,9 @@ def device_info():
         import comfy.model_management as mm
         dev = mm.get_torch_device()
         name = mm.get_torch_device_name(dev)
+        limit = getattr(mm, "cgroup_ram_limit", None)
+        if limit:
+            ram = min(ram or int(limit // MB), int(limit // MB))
         if getattr(dev, "type", "cpu") != "cpu":
             vram = int(mm.get_total_memory(dev) // MB)
     except Exception:

@@ -1,6 +1,13 @@
 # Comfy-FormBridge-Suite
 
-A ComfyUI custom node pack that gives apps a stable, versioned way to use your own ComfyUI server. An app sends a picture, a frame sequence or a movie, picks one of the bundled workflows, and gets the results back with live progress and previews. The pack is built for the Form apps (formvis, formcut, formwav) but any client that speaks the contract can use it.
+A ComfyUI custom node pack that gives apps a stable, versioned way to use your own ComfyUI server. An app sends a picture, a frame sequence or a movie, picks one of the bundled workflows, and gets the results back with live progress and previews. The pack is built for the Form apps (formvis, formVFX, formcut and formwav) but any client that speaks the contract can use it.
+
+| App | What it sends | What comes back |
+| --- | --- | --- |
+| formvis | the picture, a layer or a selection | pictures, mattes and captions as new layers |
+| formVFX | a layer's frames or footage | frames and mattes on the timeline |
+| formcut | a clip from the media bin | a new clip in the media bin, or a caption |
+| formwav | the session's picture (sound to picture) | a new picture for the session, or a caption |
 
 The pack adds its own routes under `/formbridge/v1` on the ComfyUI server you already run. It adds no sign-in, opens no new port, and never downloads anything.
 
@@ -24,7 +31,7 @@ cd Comfy-FormBridge-Suite
 
 Use the Python that runs ComfyUI (its own venv or embedded Python), not the system one. Restart ComfyUI. The requirements are OpenEXR and opencolorio; everything else comes with ComfyUI.
 
-The video workflows that use LTX models also need the ComfyUI-LTXVideo node pack installed in the same custom_nodes folder. The handshake reports whether it is present.
+The LTX video workflows that use an IC-LoRA (`video.clean`, `video.shot`, `video.fluid` and `video.hdr`) also need the ComfyUI-LTXVideo node pack installed in the same custom_nodes folder; `video.animate` uses ComfyUI's own LTX nodes only. The handshake reports whether it is present.
 
 ## Workflows
 
@@ -40,7 +47,7 @@ The video workflows that use LTX models also need the ComfyUI-LTXVideo node pack
 | `text.caption` | text | Describes a picture in words | Gemma 3 12B | none |
 | `video.clean` | video | Removes what the mask covers through a shot | LTX-2.3, Gemma 3, In-Outpainting IC-LoRA | ComfyUI-LTXVideo |
 | `video.shot` | video | Carries an edited first frame through a shot | LTX-2.3, Gemma 3, Union Control IC-LoRA | ComfyUI-LTXVideo |
-| `video.animate` | video | Makes a shot from one picture and a prompt | LTX-2.3, Gemma 3 | ComfyUI-LTXVideo |
+| `video.animate` | video | Makes a shot from one picture and a prompt | LTX-2.3, Gemma 3 | none |
 | `video.fluid` | video | Makes a fluid shot from painted keyframes | LTX-2.3, Gemma 3, Union Control IC-LoRA | ComfyUI-LTXVideo |
 | `video.matte` | video | Tracks an object and returns a matte per frame | SAM 3.1 | none |
 | `video.upscale` | video | Upscales a shot in overlapping windows | SeedVR2 7B | none |

@@ -24,11 +24,10 @@ Every error answers with a status code and this body:
 | 400 | `bad_request`, `bad_slot`, `bad_input` |
 | 403 | `path_refused` |
 | 404 | `not_found` |
-| 409 | `unsupported_contract`, `not_ready` (detail is the readiness answer), `comfyui_too_old` |
+| 409 | `unsupported_contract`, `not_ready` (detail is the readiness answer), `comfyui_too_old`, `busy` (an input that a queued or running job still uses, section 11) |
 | 413 | `too_large` |
 | 422 | `queue_refused` (ComfyUI refused the graph; detail holds ComfyUI's own node errors) |
 | 500 | `internal` |
-| 503 | `busy` |
 
 A failed job is not an HTTP error. It is a job whose `state` is `failed`, with `error.code` set to `execution_failed`, `out_of_memory` or `cancelled`.
 
@@ -73,8 +72,8 @@ The bundled ids in contract 1:
 
 | id | media | What it does |
 | --- | --- | --- |
-| `formbridge.selftest` | video (its `media` slot also takes a still) | Inverts the input. Uses core nodes only and no models; used for tests and the app's Test button |
-| `formbridge.selftest.matte` | video (its `media` slot also takes a still) | Inverts the input and returns a matte from its red channel. Uses core nodes only and no models; checks that an app lands a picture and its matte together |
+| `formbridge.selftest` | video (its one slot, `source`, is of type `media`, so it also takes a still) | Inverts the input. Uses core nodes only and no models; used for tests and the app's Test button |
+| `formbridge.selftest.matte` | video (its one slot, `source`, is of type `media`, so it also takes a still) | Inverts the input and returns a matte from its red channel. Uses core nodes only and no models; checks that an app lands a picture and its matte together |
 | `still.erase` | still | Removes what the mask covers and fills in the background |
 | `still.add` | still | Adds what the prompt describes where the strokes are, following their shape and colours |
 | `still.relight` | still | Relights from painted light and shade strokes |
