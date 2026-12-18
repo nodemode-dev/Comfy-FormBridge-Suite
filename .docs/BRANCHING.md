@@ -5,7 +5,7 @@ FormBridge is a small repository with one owner who does all pushing. `main` is 
 ## The branches
 
 ```
-main ──────●──────────●──────────●──────── always releasable; each release is a chore(release) commit, tags vX.Y.Z
+main ------o----------o----------o-------- always releasable; each release is a chore(release) commit, tags vX.Y.Z
             \        /  \        /
              feat/[topic]  fix/[topic]        work branches, short-lived, deleted after merge
 ```
