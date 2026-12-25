@@ -1,3 +1,4 @@
+import datetime
 import os
 import shutil
 import time
@@ -45,6 +46,13 @@ def _remove(path, stats):
     stats["freed_bytes"] += b
 
 
+def _finished_at(job):
+    try:
+        return datetime.datetime.fromisoformat(job["finished"].replace("Z", "+00:00")).timestamp()
+    except (KeyError, AttributeError, ValueError):
+        return 0.0
+
+
 def cleanup(body):
     body = body or {}
     hours = body.get("older_than_hours")
@@ -68,7 +76,7 @@ def cleanup(body):
             if os.path.getmtime(d) < cutoff:
                 targets.add(os.path.basename(d))
         for jid, j in list(known.items()):
-            if j.get("state") in TERMINAL and not os.path.isdir(os.path.join(out_root, jid)):
+            if j.get("state") in TERMINAL and not os.path.isdir(os.path.join(out_root, jid)) and _finished_at(j) < cutoff:
                 targets.add(jid)
         in_use = inputs_in_use()
         for d in _dirs(bridge_input_root(), INPUT_ID_RE):

@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import os
@@ -145,7 +146,8 @@ async def receive_upload(request):
                     if len(buf) > FIELD_MAX:
                         raise BridgeError("bad_input", "A form field is over 64 KiB.", {"field": part.name[:64]})
                 fields[part.name] = buf.decode("utf-8", errors="replace")
-        meta = _finish(input_id, tmp, files, fields, total)
+        loop = asyncio.get_running_loop()
+        meta = await loop.run_in_executor(None, _finish, input_id, tmp, files, fields, total)
         final = safe_join(root, input_id)
         os.rename(tmp, final)
         return meta

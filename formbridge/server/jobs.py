@@ -356,6 +356,7 @@ async def _tick():
             continue
         pid = job["prompt_id"]
         hist = srv.prompt_queue.get_history(prompt_id=pid).get(pid)
+        missed = job.pop("_missed", 0)
         if hist is not None:
             status = hist.get("status") or {}
             messages = status.get("messages", [])
@@ -379,6 +380,10 @@ async def _tick():
             job["queue_position"] = positions[pid]
         elif job.get("_cancel"):
             _finish(job, "cancelled", {"code": "cancelled", "message": "The job was cancelled."})
+        elif missed:
+            _finish(job, "cancelled", {"code": "cancelled", "message": "The job was removed in ComfyUI."})
+        else:
+            job["_missed"] = 1
 
 
 async def _monitor():
