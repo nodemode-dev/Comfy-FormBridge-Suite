@@ -23,9 +23,9 @@ Each has **output_name** (default `out`) and **subfolder** (default formbridge/m
 
 | Node | Writes | Settings |
 |---|---|---|
-| FormBridge FramesOut | Numbered frames | format: `png` (8-bit), `png16` (16-bit) or `exr` (half float); plate (optional, keeps the source's frame numbers); first_frame |
+| FormBridge FramesOut | Numbered frames | format: `png` (8-bit, the default), `png16` (16-bit), `exr` (half float), `auto` (EXR for an EXR plate, 16-bit PNG for a plate with more than 8 bits, else 8-bit PNG) or `auto16` (EXR for an EXR plate, else 16-bit PNG); plate (optional, keeps the source's frame numbers); first_frame |
 | FormBridge MaskOut | A mask batch as 16-bit grey PNG frames, numbered from 0 when no plate is given | |
-| FormBridge MovieOut | An H.264 MP4 | fps (1 to 240, default 24; the plate's fps when a plate is connected), crf (0 to 51, default 18; lower is better quality) |
+| FormBridge MovieOut | An H.264 MP4, BT.709 limited range | fps (1 to 240, default 24; the fps of a connected sequence or movie plate), crf (0 to 51, default 18; lower is better quality); plate (optional; a linear plate's colours are converted to sRGB) |
 | FormBridge TextOut | Text to a file, and returns it | text |
 
 ## Colour nodes

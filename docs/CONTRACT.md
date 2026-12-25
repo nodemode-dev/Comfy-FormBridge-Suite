@@ -175,7 +175,7 @@ The answer is `201` with `{"job": {...}}`, or `409 not_ready` with the readiness
 - `error`: `{code, message}` when the job failed.
 - `created` and `finished`.
 
-**File formats.** Picture outputs follow the source's depth: half-float EXR for an EXR source, 16-bit PNG for a source with more than 8 bits, and 8-bit PNG otherwise. The upscales write 16-bit PNG unless the source is EXR, `video.hdr` always writes EXR and `video.fluid` 8-bit PNG. MP4 outputs are BT.709, limited range, and linear sources are converted to sRGB for them.
+**File formats.** Picture outputs follow the source's depth: half-float EXR for an EXR source, 16-bit PNG for a source with more than 8 bits, and 8-bit PNG otherwise. There are these exceptions: the upscales write 16-bit PNG unless the source is EXR, `video.hdr` always writes EXR, and `video.fluid` and the two self tests always write 8-bit PNG. Matte and mask files are 16-bit grey PNG. MP4 outputs are BT.709, limited range, and linear sources are converted to sRGB for them.
 
 `GET /formbridge/v1/jobs?client_id=<id>` lists that client's jobs, newest first, at most 50.
 
