@@ -154,7 +154,7 @@ class FramesOut(io.ComfyNode):
                 format = "png16"
             else:
                 format = "png"
-        ext =".exr" if format == "exr" else ".png"
+        ext = ".exr" if format == "exr" else ".png"
         fps = plate.get("fps") if plate else None
         chroma = plate.get("chromaticities") if plate else None
         files = []

@@ -6,6 +6,7 @@ import numpy as np
 
 STILL_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"}
 MOVIE_EXTS = {".mp4", ".mov", ".mkv", ".webm"}
+SWS_MATRIX = {1: 1, 4: 4, 5: 5, 6: 5, 7: 7, 9: 9, 10: 9}
 
 CHROMATICITIES = {
     "AP0": (0.7347, 0.2653, 0.0, 1.0, 0.0001, -0.077, 0.32168, 0.33767),
@@ -184,8 +185,9 @@ def read_movie(path, start=0, count=0):
             if i < start:
                 continue
             matrix = {}
-            if int(fr.colorspace) == 2 and not fr.format.is_rgb:
-                matrix["src_colorspace"] = 1 if fr.height >= 720 else 5
+            if not fr.format.is_rgb:
+                matrix["src_colorspace"] = SWS_MATRIX.get(int(fr.colorspace), 1 if fr.height >= 720 else 5)
+                matrix["dst_colorspace"] = 5
             if fr.format.components[0].bits > 8:
                 out.append(fr.to_ndarray(format="rgb48le", **matrix).astype(np.float32) / 65535.0)
             else:

@@ -212,7 +212,7 @@ def to_display(frames, space):
     return np.clip(srgb_encode(lin[..., :3]), 0.0, 1.0).astype(np.float32)
 
 
-def level_match(hdr, reference,low=2.0 ** -6, high=2.0 ** -0.5, stride=8, min_samples=2048):
+def level_match(hdr, reference, low=2.0 ** -6, high=2.0 ** -0.5, stride=8, min_samples=2048):
     ref_lin = srgb_decode(np.clip(reference[..., :3].astype(np.float32), 0.0, 1.0))
     n = min(hdr.shape[0], ref_lin.shape[0])
     if n * hdr.shape[1] * hdr.shape[2] < min_samples * stride * stride:
