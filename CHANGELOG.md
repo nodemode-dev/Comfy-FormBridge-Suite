@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.2 · 2026-12-25
+
+A fix release. ComfyUI and the models were not run for it.
+
+### Fixed
+
+- `video.clean`, `video.shot` and `video.hdr` work on clips of any length, not only 8k+1 frames.
+- EXR sources come back as EXR and 16-bit sources as 16-bit PNG, not as 8-bit PNG.
+- HD movies keep their colours on the way in and out, and movies above 8 bits are read at full depth.
+- EXR keyframes can be read, and rotated keyframes are turned upright.
+- Sequences named with a version suffix keep one file per frame.
+- A job removed in ComfyUI's own queue ends as cancelled.
+- ComfyUI stays responsive while a large upload is finished.
+- Cleanup keeps a job that has only just failed.
+- Rotated photographs report their upright width and height.
+- An empty optional prompt or a `null` value takes the slot's default.
+- A sequence or movie sent with other frame numbers or another rate runs a new job.
+
+### Changed
+
+- `FramesOut` has two new formats, `auto` and `auto16`, which follow the source. Graphs saved with the older formats load as before.
+- Changed workflows carry version 2.
+- The contract, still version 1, describes the file formats, the empty values and what makes two jobs the same.
+
 ## 0.1.1 · 2026-12-01
 
 A small fix release, checked against a live ComfyUI 0.46.0.

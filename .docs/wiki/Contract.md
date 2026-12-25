@@ -1,6 +1,6 @@
 # Contract
 
-Apps are written against `docs/CONTRACT.md` alone, and that file is the source of truth: this page is a map of it, with the code that serves each part. Contract version 1 is served by v0.1.1. Every route sits under `/formbridge/v1` on the person's ComfyUI server (by default `http://127.0.0.1:8188`); requests carry `X-FormBridge-Contract: 1` (read as 1 when left out) and should carry `X-FormBridge-Client: <app>/<version>`.
+Apps are written against `docs/CONTRACT.md` alone, and that file is the source of truth: this page is a map of it, with the code that serves each part. Contract version 1 is served by v0.1.2. Every route sits under `/formbridge/v1` on the person's ComfyUI server (by default `http://127.0.0.1:8188`); requests carry `X-FormBridge-Contract: 1` (read as 1 when left out) and should carry `X-FormBridge-Client: <app>/<version>`.
 
 ## Routes
 
