@@ -31,6 +31,32 @@ def frame_number(name):
     return int(m.group(1)) if m else None
 
 
+def sequence_numbers(names):
+    groups = [re.findall(r"\d+", os.path.splitext(os.path.basename(n))[0]) for n in names]
+    last = [int(g[-1]) if g else None for g in groups]
+    present = [n for n in last if n is not None]
+    if len(set(present)) == len(present):
+        return last
+    for k in range(2, min(len(g) for g in groups) + 1):
+        column = [int(g[-k]) for g in groups]
+        if len(set(column)) == len(column):
+            return column
+    return [None] * len(names)
+
+
+def source_bits(path):
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in (".png", ".tif", ".tiff"):
+        return 8
+    try:
+        import av
+        with av.open(path) as c:
+            fmt = c.streams.video[0].codec_context.pix_fmt or ""
+    except Exception:
+        return 8
+    return 16 if any(t in fmt for t in ("16", "32", "48", "64")) else 8
+
+
 def pad_8n1(n):
     if n <= 1:
         return 1
@@ -144,6 +170,7 @@ def probe_movie(path):
             frames = int(round(float(s.duration * s.time_base) * float(rate)))
         return {"fps": float(rate), "width": s.codec_context.width,
                 "height": s.codec_context.height, "frames": int(frames),
+                "bits": 16 if s.codec_context.format and s.codec_context.format.components[0].bits > 8 else 8,
                 "transfer": int(getattr(s.codec_context, "color_trc", 2) or 2)}
 
 
@@ -156,7 +183,13 @@ def read_movie(path, start=0, count=0):
         for i, fr in enumerate(c.decode(s)):
             if i < start:
                 continue
-            out.append(fr.to_ndarray(format="rgb24").astype(np.float32) / 255.0)
+            matrix = {}
+            if int(fr.colorspace) == 2 and not fr.format.is_rgb:
+                matrix["src_colorspace"] = 1 if fr.height >= 720 else 5
+            if fr.format.components[0].bits > 8:
+                out.append(fr.to_ndarray(format="rgb48le", **matrix).astype(np.float32) / 65535.0)
+            else:
+                out.append(fr.to_ndarray(format="rgb24", **matrix).astype(np.float32) / 255.0)
             if count and len(out) >= count:
                 break
     return out
@@ -187,6 +220,7 @@ def load_plate(info, start=0, max_frames=0, pad=False):
     if kind == "movie":
         meta = probe_movie(paths[0])
         transfer = meta["transfer"]
+        bits = meta["bits"]
         if not fps:
             fps = meta["fps"]
         frames = read_movie(paths[0], start, max_frames)
@@ -206,9 +240,11 @@ def load_plate(info, start=0, max_frames=0, pad=False):
             chroma = hd["chromaticities"]
             if not fps and hd["fps"]:
                 fps = hd["fps"]
+        bits = source_bits(sel[0])
+        named = sequence_numbers(info["paths"])[start:] if kind == "sequence" else []
         numbers = []
-        for i, p in enumerate(sel):
-            n = frame_number(p) if kind == "sequence" else None
+        for i in range(len(sel)):
+            n = named[i] if named else None
             numbers.append(n if n is not None else first + start + i)
     if not frames:
         raise ValueError("The input holds no frames.")
@@ -224,6 +260,7 @@ def load_plate(info, start=0, max_frames=0, pad=False):
     spec = {
         "kind": kind,
         "ext": ext,
+        "bits": bits,
         "width": int(w),
         "height": int(h),
         "frames": real,
@@ -298,12 +335,19 @@ def write_mp4(path, frames, fps=24.0, crf=18):
         s.width = ew
         s.height = eh
         s.pix_fmt = "yuv420p"
-        s.options = {"crf": str(int(crf))}
+        s.options = {"crf": str(int(crf)),
+                     "x264-params": "colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off"}
+        cc = s.codec_context
+        cc.colorspace = 1
+        cc.color_primaries = 1
+        cc.color_trc = 1
+        cc.color_range = 1
         for i in range(n):
             f8 = to_uint8(frames[i])
             if (eh, ew) != (h, w):
                 f8 = np.pad(f8, ((0, eh - h), (0, ew - w), (0, 0)), mode="edge")
             fr = av.VideoFrame.from_ndarray(np.ascontiguousarray(f8), format="rgb24")
+            fr = fr.reformat(format="yuv420p", dst_colorspace=1)
             for p in s.encode(fr):
                 c.mux(p)
         for p in s.encode(None):

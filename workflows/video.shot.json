@@ -599,7 +599,7 @@
     ],
     "output_name": "shot",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",

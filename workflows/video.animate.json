@@ -1,6 +1,6 @@
 {
  "id": "video.animate",
- "version": 1,
+ "version": 2,
  "title": "Animate",
  "task": "Makes a shot from one picture and a prompt",
  "description": "LTX-2.3 image-to-video from the picture as the first frame.",
@@ -472,8 +472,12 @@
     ],
     "output_name": "shot",
     "subfolder": "formbridge/manual",
-    "format": "png",
-    "first_frame": 0
+    "format": "auto",
+    "first_frame": 0,
+    "plate": [
+     "1",
+     1
+    ]
    }
   },
   "25": {
@@ -486,7 +490,11 @@
     "output_name": "movie",
     "subfolder": "formbridge/manual",
     "fps": 24.0,
-    "crf": 18
+    "crf": 18,
+    "plate": [
+     "1",
+     1
+    ]
    }
   }
  }

@@ -1,6 +1,6 @@
 {
  "id": "video.upscale",
- "version": 1,
+ "version": 2,
  "title": "Upscale shot",
  "task": "Upscales a shot in overlapping windows",
  "description": "SeedVR2 7B restores the shot at the target size in temporal windows that share frames and are cross-faded when merged.",
@@ -358,7 +358,7 @@
     ],
     "output_name": "shot",
     "subfolder": "formbridge/manual",
-    "format": "png16",
+    "format": "auto16",
     "first_frame": 0,
     "plate": [
      "1",

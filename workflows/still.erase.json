@@ -1,6 +1,6 @@
 {
  "id": "still.erase",
- "version": 1,
+ "version": 2,
  "title": "Erase",
  "task": "Removes what the mask covers and fills in the background",
  "description": "Fills the masked area with the background using a FLUX.2 klein 4B reference edit, then pastes the result back through the grown mask so every other pixel stays the source pixel.",
@@ -459,7 +459,7 @@
     ],
     "output_name": "image",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",
@@ -476,7 +476,7 @@
     ],
     "output_name": "layer",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",
