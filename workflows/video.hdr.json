@@ -1,6 +1,6 @@
 {
  "id": "video.hdr",
- "version": 1,
+ "version": 2,
  "title": "SDR to HDR",
  "task": "Turns an SDR shot into scene-linear half-float EXR",
  "description": "LTX-2.3 with the HDR IC-LoRA and its fixed scene conditioning re-renders the shot in an ACEScct working curve; the decode is linearised, scaled back to source size and gain-matched to the source's mid level.",
@@ -282,7 +282,7 @@
      1
     ],
     "length": [
-     "1",
+     "4",
      2
     ],
     "batch_size": 1
@@ -327,7 +327,7 @@
    "class_type": "LTXVEmptyLatentAudio",
    "inputs": {
     "frames_number": [
-     "1",
+     "4",
      2
     ],
     "frame_rate": [
