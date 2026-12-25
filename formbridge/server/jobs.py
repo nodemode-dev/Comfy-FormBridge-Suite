@@ -7,6 +7,7 @@ import secrets
 import time
 import uuid
 
+from ..lib.plateio import sequence_numbers
 from . import catalog, events, index
 from .common import LIMITS, BridgeError, log, now_iso
 from .handshake import current_profile, supported
@@ -70,7 +71,11 @@ def is_output_class(class_type):
 
 def _resolver(input_id):
     meta, _ = read_meta(input_id)
-    return {"kind": meta["kind"], "sha256": meta.get("sha256")}
+    identity = meta.get("sha256")
+    if identity and meta["kind"] != "still":
+        numbers = sequence_numbers(meta.get("files") or []) if meta["kind"] == "sequence" else []
+        identity = json.dumps([identity, meta.get("fps"), meta.get("first_frame"), numbers])
+    return {"kind": meta["kind"], "sha256": identity}
 
 
 def _job_files_exist(job):

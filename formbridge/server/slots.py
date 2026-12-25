@@ -126,7 +126,10 @@ def fill(workflow, given, resolver, profile="small", rng=None):
     seed_used = None
     for slot in workflow.get("slots", []):
         name = slot["name"]
-        value = given[name] if name in given else resolve_default(slot.get("default"), profile)
+        default = resolve_default(slot.get("default"), profile)
+        value = given[name] if given.get(name) is not None else default
+        if value == "" and slot.get("type") == "text" and not slot.get("required") and default:
+            value = default
         targets = slot.get("targets", [])
         if _empty(value):
             if slot.get("required"):
