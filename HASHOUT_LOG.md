@@ -2,6 +2,17 @@
 
 Decisions and the reasons behind them. The code carries almost no comments, so the reasoning lives here.
 
+## 0.1.2, results follow their source · logged 2026-12-25
+
+- FramesOut's `auto` and `auto16` were appended to the format list and the default stays png, so saved graphs load as before. `auto16` exists so the upscales keep writing 16-bit from an 8-bit source. The self tests still write png. EXR output is half float, so full-float sources are rounded to half.
+- MovieOut converts a linear plate's frames to sRGB, and no longer takes the frame count or rate from a still plate. video.animate passes its plate to FramesOut and MovieOut.
+- MP4 is converted and tagged BT.709 limited. Untagged movies are read as BT.709 from 720 lines up and BT.601 below. The matrix is passed on every read with a different destination value, because PyAV 14 otherwise falls back to BT.601 for a tagged file. PQ and HLG sources written to MP4 carry the BT.709 tags too.
+- KeyframeGuide reads through load_plate; the Pillow-only reader is gone.
+- An empty optional text takes its non-empty default, and null counts as not given. Only requests that were refused before behave differently.
+- The reuse identity of a sequence or movie includes fps, first_frame and the frame numbers, so old reuse keys for them stop matching.
+- Contract stays 1: the changes in sections 6 and 8 add to what was accepted and describe what comes back. No route or field changed.
+- Not run for 0.1.2: ComfyUI and any model.
+
 ## 0.1.1, checked against a live ComfyUI · logged 2026-12-01
 
 - Checked on ComfyUI 0.46.0, CPU only: the pack loads in 0.1 s, all 12 nodes register, every core node of the 15 workflows is present, and both self tests ran for a still, a 9-frame sequence and an MP4, through the formvis and formVFX clients. Every output frame was the exact inverse of its source and kept the source's numbering (1001 to 1009). No model workflow was run.
