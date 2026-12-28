@@ -1,6 +1,6 @@
 {
  "id": "video.shot",
- "version": 1,
+ "version": 2,
  "title": "Carry edit",
  "task": "Carries an edited first frame through a shot",
  "description": "The edited first frame starts an LTX-2.3 shot while edges of the source shot, through the Union Control IC-LoRA, keep its motion and camera.",
@@ -375,7 +375,7 @@
      1
     ],
     "length": [
-     "1",
+     "4",
      2
     ],
     "batch_size": 1
@@ -439,7 +439,7 @@
    "class_type": "LTXVEmptyLatentAudio",
    "inputs": {
     "frames_number": [
-     "1",
+     "4",
      2
     ],
     "frame_rate": [
@@ -599,7 +599,7 @@
     ],
     "output_name": "shot",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",

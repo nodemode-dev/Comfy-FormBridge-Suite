@@ -204,6 +204,14 @@ def from_model(frames, config="builtin", space="auto", guess=None, peak=1.0):
     return np.asarray(out, dtype=np.float32), peak
 
 
+def to_display(frames, space):
+    uri = config_uri("builtin")
+    cfg = _config(uri)
+    src = resolve_space(cfg, space)
+    lin = ocio_apply(frames, uri, src, linear_space(cfg))
+    return np.clip(srgb_encode(lin[..., :3]), 0.0, 1.0).astype(np.float32)
+
+
 def level_match(hdr, reference, low=2.0 ** -6, high=2.0 ** -0.5, stride=8, min_samples=2048):
     ref_lin = srgb_decode(np.clip(reference[..., :3].astype(np.float32), 0.0, 1.0))
     n = min(hdr.shape[0], ref_lin.shape[0])

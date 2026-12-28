@@ -28,7 +28,7 @@ An **output** is `{name, kind, description}` with `kind` one of `image`, `frames
 
 ## How it works
 
-A job fills each slot into its targets; an optional slot left empty drops the links it feeds and every node that only fed them. Readiness then checks the needs against ComfyUI's nodes and model folders before the graph is queued.
+A job fills each slot into its targets; a `null` value, or an empty optional text with a non-empty default, takes the default. An optional slot left empty drops the links it feeds and every node that only fed them. Readiness then checks the needs against ComfyUI's nodes and model folders before the graph is queued.
 
 ## The contract
 

@@ -1,6 +1,6 @@
 {
  "id": "video.clean",
- "version": 1,
+ "version": 2,
  "title": "Clean",
  "task": "Removes what the mask covers through a whole shot",
  "description": "LTX-2.3 with the In-Outpainting IC-LoRA fills the masked area in every frame; the fill is aligned, feathered and pasted back so unmasked pixels stay the source pixels. The mask is one still applied to every frame.",
@@ -404,7 +404,7 @@
      1
     ],
     "length": [
-     "1",
+     "4",
      2
     ],
     "batch_size": 1
@@ -449,7 +449,7 @@
    "class_type": "LTXVEmptyLatentAudio",
    "inputs": {
     "frames_number": [
-     "1",
+     "4",
      2
     ],
     "frame_rate": [
@@ -649,7 +649,7 @@
     ],
     "output_name": "composite",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",
@@ -666,7 +666,7 @@
     ],
     "output_name": "layer",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",

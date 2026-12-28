@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io
 
-from ..lib import plateio
+from ..lib import colour, plateio
 from ..types import PLATE
 
 DEFAULT_SUBFOLDER = "formbridge/manual"
@@ -128,10 +128,10 @@ class FramesOut(io.ComfyNode):
             node_id="FormBridge_FramesOut",
             display_name="FormBridge FramesOut",
             category="FormBridge",
-            description="Writes numbered frames as 8-bit PNG, 16-bit PNG or half-float EXR.",
+            description="Writes numbered frames as 8-bit PNG, 16-bit PNG or half-float EXR. auto follows the plate's source.",
             is_output_node=True,
             inputs=[io.Image.Input("images")] + _out_inputs() + [
-                io.Combo.Input("format", options=["png", "png16", "exr"], default="png"),
+                io.Combo.Input("format", options=["png", "png16", "exr", "auto", "auto16"], default="png"),
                 PLATE.Input("plate", optional=True),
                 io.Int.Input("first_frame", default=0, min=0, max=10000000),
             ],
@@ -147,6 +147,13 @@ class FramesOut(io.ComfyNode):
         if plate and plate.get("frames") and n > plate["frames"] and plate.get("kind") != "still":
             n = plate["frames"]
         nums = _numbers(n, plate, first_frame)
+        if format in ("auto", "auto16"):
+            if plate and plate.get("ext") == ".exr":
+                format = "exr"
+            elif format == "auto16" or (plate and plate.get("bits", 8) > 8):
+                format = "png16"
+            else:
+                format = "png"
         ext = ".exr" if format == "exr" else ".png"
         fps = plate.get("fps") if plate else None
         chroma = plate.get("chromaticities") if plate else None
@@ -216,10 +223,13 @@ class MovieOut(io.ComfyNode):
         name = _clean_name(output_name, "movie")
         root, target = _out_dir(subfolder, name)
         arr = _np(images)
-        if plate and plate.get("frames") and arr.shape[0] > plate["frames"]:
-            arr = arr[:plate["frames"]]
-        if plate and plate.get("fps"):
-            fps = float(plate["fps"])
+        if plate and plate.get("kind") != "still":
+            if plate.get("frames") and arr.shape[0] > plate["frames"]:
+                arr = arr[:plate["frames"]]
+            if plate.get("fps"):
+                fps = float(plate["fps"])
+        if plate and str(plate.get("colour_space", "")).startswith("linear"):
+            arr = colour.to_display(arr, plate["colour_space"])
         path = os.path.join(target, name + ".mp4")
         w, h = plateio.write_mp4(path, arr, fps, crf)
         entry = {"name": name, "kind": "movie", "files": [_rel(root, path)], "width": w,

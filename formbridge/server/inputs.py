@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import os
@@ -5,6 +6,7 @@ import re
 import secrets
 import shutil
 
+from ..lib.plateio import sequence_numbers
 from .common import LIMITS, BridgeError, now_iso
 from .safety import INPUT_ID_RE, MOVIE_EXT, STILL_EXT, bridge_input_root, clean_name, inside, no_symlinks, safe_join
 
@@ -73,6 +75,8 @@ def _probe_still(path):
     try:
         from PIL import Image
         with Image.open(path) as im:
+            if im.getexif().get(0x0112) in (5, 6, 7, 8):
+                return int(im.height), int(im.width)
             return int(im.width), int(im.height)
     except Exception:
         return None, None
@@ -92,9 +96,9 @@ def _probe_movie(path):
         return None, None, None, None
 
 
-def _first_number(name):
-    m = re.findall(r"(\d+)", os.path.splitext(name)[0])
-    return int(m[-1]) if m else 0
+def _first_number(names):
+    n = sequence_numbers(names)[0]
+    return n if n is not None else 0
 
 
 async def receive_upload(request):
@@ -145,7 +149,8 @@ async def receive_upload(request):
                     if len(buf) > FIELD_MAX:
                         raise BridgeError("bad_input", "A form field is over 64 KiB.", {"field": part.name[:64]})
                 fields[part.name] = buf.decode("utf-8", errors="replace")
-        meta = _finish(input_id, tmp, files, fields, total)
+        loop = asyncio.get_running_loop()
+        meta = await loop.run_in_executor(None, _finish, input_id, tmp, files, fields, total)
         final = safe_join(root, input_id)
         os.rename(tmp, final)
         return meta
@@ -206,7 +211,7 @@ def _finish(input_id, tmp, files, fields, total):
         except ValueError:
             raise BridgeError("bad_input", "first_frame must be an integer.")
     elif kind == "sequence":
-        first_frame = _first_number(order[0])
+        first_frame = _first_number(order)
     if kind == "movie":
         width, height, frames, mfps = _probe_movie(os.path.join(tmp, order[0]))
         if width is None:

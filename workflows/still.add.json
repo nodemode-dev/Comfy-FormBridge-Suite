@@ -1,6 +1,6 @@
 {
  "id": "still.add",
- "version": 1,
+ "version": 2,
  "title": "Add",
  "task": "Adds what the prompt describes where the strokes are",
  "description": "Edits with two references (the picture and the picture with strokes) so the new content follows the strokes' shape and colours; the result is pasted back through the mask.",
@@ -542,7 +542,7 @@
     ],
     "output_name": "image",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",
@@ -559,7 +559,7 @@
     ],
     "output_name": "layer",
     "subfolder": "formbridge/manual",
-    "format": "png",
+    "format": "auto",
     "first_frame": 0,
     "plate": [
      "1",

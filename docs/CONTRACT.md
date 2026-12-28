@@ -119,7 +119,7 @@ Models are looked up through ComfyUI's own model folders. The pack never downloa
 | `keyframes` | a list of `{"frame": n, "input": "<input id of kind still>"}`; each `frame` is a multiple of 8 (0, 8, 16 and so on), so a shot of 8k+1 frames has its last keyframe on frame 8k |
 | `size` | `[width, height]`; both sides are multiples of 8 |
 
-A slot that is not given takes its `default`. An optional slot left empty drops the graph links it feeds, and every node that only fed those links goes with them.
+A slot that is not given, or given as `null`, takes its `default`. An optional `text` slot given as `""` also takes its `default` when that is not empty. An optional slot left empty drops the graph links it feeds, and every node that only fed those links goes with them.
 
 ## 7. Inputs
 
@@ -160,7 +160,7 @@ The answer is `201` with `{"job": {...}}`, or `409 not_ready` with the readiness
 3. Checks readiness.
 4. Queues the graph through ComfyUI's own queue.
 
-**Reuse.** When `reuse` is true (the default) and the same job ran before, the answer comes straight back with `cached: true` and `state: done`. "The same job" means the same workflow id and version, the same slot values with input ids replaced by input `sha256`, the same ComfyUI version, the same pack version, and the same name, size and modification time for every model the workflow needs. `reuse: false`, or a new seed, always runs a new job.
+**Reuse.** When `reuse` is true (the default) and the same job ran before, the answer comes straight back with `cached: true` and `state: done`. "The same job" means the same workflow id and version, the same slot values with input ids replaced by input `sha256` (for a sequence or movie also its `fps`, `first_frame` and frame numbers), the same ComfyUI version, the same pack version, and the same name, size and modification time for every model the workflow needs. `reuse: false`, or a new seed, always runs a new job.
 
 **Out of memory.** When ComfyUI runs out of memory, the pack frees models and cached memory, waits until the memory is released, and queues the same graph once more. The job then reports `retried: true`. A second failure ends the job with `out_of_memory`.
 
@@ -174,6 +174,8 @@ The answer is `201` with `{"job": {...}}`, or `409 not_ready` with the readiness
 - `outputs`: a list, one entry per output name. Each entry has `kind`, `width`, `height`, `frames` and `fps`, plus `files`, a list of `{file_id, name, bytes, frame}`. Picture outputs follow the source's frame numbering. Matte and mask outputs are numbered from 0. Every output lists its files in frame order, so an app pairs a matte with its pictures by position.
 - `error`: `{code, message}` when the job failed.
 - `created` and `finished`.
+
+**File formats.** Picture outputs follow the source's depth: half-float EXR for an EXR source, 16-bit PNG for a source with more than 8 bits, and 8-bit PNG otherwise. There are these exceptions: the upscales write 16-bit PNG unless the source is EXR, `video.hdr` always writes EXR, and `video.fluid` and the two self tests always write 8-bit PNG. Matte and mask files are 16-bit grey PNG. MP4 outputs are BT.709, limited range, and linear sources are converted to sRGB for them.
 
 `GET /formbridge/v1/jobs?client_id=<id>` lists that client's jobs, newest first, at most 50.
 

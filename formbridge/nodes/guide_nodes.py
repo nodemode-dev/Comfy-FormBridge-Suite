@@ -5,6 +5,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io
 
+from ..lib import colour, plateio
 from ..lib import matte as lib
 
 
@@ -33,10 +34,9 @@ def _key_path(input_id):
 
 
 def _load_rgb(path):
-    from PIL import Image
-    with Image.open(path) as im:
-        a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
-    return torch.from_numpy(a.copy())
+    arr, spec = plateio.load_plate({"kind": "still", "paths": [path]})
+    out, _peak = colour.to_model(arr, "builtin", "auto", spec["colour_space"])
+    return torch.from_numpy(np.ascontiguousarray(out[0], dtype=np.float32))
 
 
 class KeyframeGuide(io.ComfyNode):
